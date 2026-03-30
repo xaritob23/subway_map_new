@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
 <title>Brand New Subway</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -10,189 +10,320 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;700&family=Source+Code+Pro:wght@400;700&family=Bebas+Neue&family=Nunito:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet"/>
 <style>
-:root{--font:'Helvetica Neue',Helvetica,Arial,sans-serif}
+/* ── Moscow Sans via GitHub raw ── */
+@font-face{font-family:'Moscow Sans';src:url('https://raw.githubusercontent.com/nicothin/MoscowSans/main/fonts/MoscowSans-Regular.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Moscow Sans';src:url('https://raw.githubusercontent.com/nicothin/MoscowSans/main/fonts/MoscowSans-Bold.woff2') format('woff2');font-weight:700}
+
+:root{
+  --font:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --panel-w:320px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;font-family:var(--font);background:#1a1a1a}
-#app{display:flex;height:100vh;width:100vw}
-#map-wrap{flex:1;position:relative;overflow:hidden}
+html,body{height:100%;overflow:hidden;font-family:var(--font);background:#1a1a1a;color:#eee}
+#app{display:flex;height:100vh;width:100vw;position:relative}
+#map-wrap{flex:1;position:relative;overflow:hidden;min-width:0}
 #map{width:100%;height:100%}
 
-/* ===== PANEL ===== */
-#panel{width:340px;min-width:280px;background:#2b2b2b;color:#eee;display:flex;flex-direction:column;overflow:hidden;border-left:1px solid #444;z-index:500}
+/* ─────────────────────────────────────────
+   PANEL
+───────────────────────────────────────── */
+#panel{
+  width:var(--panel-w);flex-shrink:0;
+  background:#222;color:#eee;
+  display:flex;flex-direction:column;
+  overflow:hidden;border-left:1px solid #3a3a3a;
+  z-index:400;transition:transform .3s ease;
+}
 #panel-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
-#panel-scroll::-webkit-scrollbar{width:4px}
-#panel-scroll::-webkit-scrollbar-track{background:#2b2b2b}
-#panel-scroll::-webkit-scrollbar-thumb{background:#555;border-radius:2px}
-#panel-title{font-size:20px;font-weight:700;padding:12px 16px 10px;color:#fff;border-bottom:1px solid #3a3a3a;font-family:var(--font)}
+#panel-scroll::-webkit-scrollbar{width:3px}
+#panel-scroll::-webkit-scrollbar-thumb{background:#444;border-radius:2px}
 
-/* ===== START ===== */
-#start-section{padding:8px 12px;border-bottom:1px solid #3a3a3a}
-#start-section p{font-size:11px;color:#aaa;margin-bottom:6px}
-.start-btns{display:flex;flex-direction:column;gap:4px}
-.start-btn{background:#3a3a3a;border:1px solid #555;color:#ddd;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;text-align:left;transition:background .15s;font-family:var(--font)}
-.start-btn:hover{background:#4a4a4a}
+/* Panel sections */
+.p-section{padding:8px 12px;border-bottom:1px solid #333}
+.p-title{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:#555;margin-bottom:6px;font-weight:600}
 
-/* ===== LINES GRID ===== */
-#lines-section{padding:8px 10px;border-bottom:1px solid #3a3a3a}
+#panel-header{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 12px;border-bottom:1px solid #333;background:#1e1e1e;flex-shrink:0
+}
+#panel-header h1{font-size:17px;font-weight:700;color:#fff;flex:1;font-family:var(--font)}
+#mobile-close-btn{display:none;background:none;border:none;color:#888;font-size:20px;cursor:pointer;padding:0 2px;line-height:1}
+
+/* start presets */
+.start-btn{
+  display:block;width:100%;background:#2a2a2a;border:1px solid #444;color:#ccc;
+  padding:7px 10px;border-radius:5px;cursor:pointer;font-size:12px;text-align:left;
+  margin-bottom:4px;transition:background .15s;font-family:var(--font)
+}
+.start-btn:hover{background:#333}
+
+/* Line grid */
+#lines-section{padding:8px 10px 6px;border-bottom:1px solid #333}
 .lines-row{display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap}
-.line-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;border:3px solid transparent;transition:transform .12s,border-color .12s,box-shadow .12s;user-select:none;flex-shrink:0;font-family:var(--font)}
-.line-btn:hover{transform:scale(1.1);box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.line-btn.active{border-color:#fff!important;transform:scale(1.15);box-shadow:0 0 0 3px rgba(255,255,255,.2)}
-.line-btn.disabled{opacity:0.28;cursor:not-allowed;filter:grayscale(40%)}
+.line-btn{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;cursor:pointer;
+  border:2px solid transparent;
+  transition:transform .12s,box-shadow .12s,border-color .12s;
+  user-select:none;flex-shrink:0;font-family:var(--font);
+  position:relative;
+}
+.line-btn:hover{transform:scale(1.12);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.line-btn.active{border-color:#fff!important;transform:scale(1.18);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.line-btn.disabled{opacity:0.22;cursor:not-allowed}
 .line-btn.disabled:hover{transform:none;box-shadow:none}
+/* train running indicator dot */
+.line-btn .train-dot{
+  position:absolute;bottom:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:#4f4;border:1px solid #111;
+  display:none;
+}
+.line-btn.has-trains .train-dot{display:block}
 
-#extra-lines-wrap{margin-bottom:6px;display:none}
-#extra-lines-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:0}
-.extra-section-label{font-size:9px;color:#666;text-transform:uppercase;letter-spacing:1px;margin:4px 0 2px;display:none}
-#extra-lines-wrap .extra-section-label{display:block}
+#extra-lines-wrap{display:none;margin-bottom:4px}
+#extra-lines-row{display:flex;gap:4px;flex-wrap:wrap}
 
-#toggle-extra-btn,#add-custom-btn{display:block;width:100%;background:#3a3a3a;border:1px solid #555;color:#ddd;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;text-align:left;margin-bottom:4px;transition:background .15s;font-family:var(--font)}
-#toggle-extra-btn:hover,#add-custom-btn:hover{background:#4a4a4a}
+.expand-btn{
+  width:100%;background:#2a2a2a;border:1px solid #444;color:#999;
+  padding:5px 10px;border-radius:4px;cursor:pointer;font-size:11px;
+  text-align:left;margin-bottom:4px;transition:background .15s;font-family:var(--font)
+}
+.expand-btn:hover{background:#333}
 
 /* custom line form */
-#custom-line-form{display:none;padding:8px;background:#1e1e1e;border-radius:6px;margin-top:4px;border:1px solid #3a3a3a}
-.form-field{margin-bottom:6px}
-.form-field label{display:block;font-size:10px;color:#888;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
-.form-field input[type=text]{width:100%;background:#2a2a2a;border:1px solid #555;color:#eee;padding:5px 8px;border-radius:4px;font-size:12px;outline:none;font-family:var(--font)}
-.form-field input[type=text]:focus{border-color:#888}
-.color-pair{display:flex;gap:8px}
-.color-pair .color-pick{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
-.color-pair .color-pick label{font-size:10px;color:#888}
-.color-pair input[type=color]{width:100%;height:28px;border:1px solid #555;border-radius:4px;cursor:pointer;padding:2px;background:#2a2a2a}
-.form-actions{display:flex;gap:6px;margin-top:8px}
-.form-btn{flex:1;padding:6px 0;border:none;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:opacity .1s}
-.form-btn:hover{opacity:.85}
-.form-btn-primary{background:#4a6fa8;color:#fff}
-.form-btn-secondary{background:#444;color:#ccc}
-.form-btn-danger{background:#6b2a2a;color:#ff9999}
+#custom-line-form{display:none;padding:8px;background:#1a1a1a;border-radius:5px;border:1px solid #333;margin-top:4px}
+.ff{margin-bottom:6px}
+.ff label{display:block;font-size:9px;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.ff input[type=text]{width:100%;background:#252525;border:1px solid #444;color:#eee;padding:5px 8px;border-radius:4px;font-size:12px;outline:none;font-family:var(--font)}
+.ff input[type=text]:focus{border-color:#666}
+.ff input[type=number]{width:100%;background:#252525;border:1px solid #444;color:#eee;padding:5px 8px;border-radius:4px;font-size:12px;outline:none;font-family:var(--font)}
+.ff input[type=number]:focus{border-color:#666}
+.cpair{display:flex;gap:6px}
+.cpick{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cpick label{font-size:9px;color:#666}
+.cpick input[type=color]{width:100%;height:26px;border:1px solid #444;border-radius:3px;cursor:pointer;padding:2px;background:#252525}
+.fa-row{display:flex;gap:5px;margin-top:6px}
+.fb{flex:1;padding:5px 0;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;font-family:var(--font)}
+.fb:hover{opacity:.85}
+.fb-ok{background:#3a5a8a;color:#adf}
+.fb-cancel{background:#3a3a3a;color:#aaa}
+.fb-danger{background:#5a2a2a;color:#f99}
 
-/* ===== CONTROLS BAR ===== */
-#controls-bar{display:none;padding:8px 12px;border-bottom:1px solid #3a3a3a;background:#262626}
+/* ─────────────────────────────────────────
+   ACTIVE LINE CONTROLS
+───────────────────────────────────────── */
+#controls-bar{display:none;background:#1e1e1e;padding:8px 12px;border-bottom:1px solid #333}
 #controls-bar.visible{display:flex;flex-direction:column;gap:5px}
-#active-line-indicator{display:flex;align-items:center;gap:8px;margin-bottom:2px}
-#active-line-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
-#active-line-label{font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ali{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+#ali-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+#ali-label{font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ali-btns{display:flex;gap:3px}
+.ali-btn{padding:3px 7px;background:#2a2a2a;border:1px solid #444;color:#ccc;border-radius:3px;cursor:pointer;font-size:10px;font-family:var(--font)}
+.ali-btn:hover{background:#333}
+.ali-btn.danger{border-color:#5a2a2a;color:#f88}
+.ali-btn.danger:hover{background:#5a2a2a}
+
 .ctrl-row{display:flex;align-items:center;justify-content:space-between}
-.ctrl-label{font-size:12px;color:#bbb}
-.ctrl-btns{display:flex;gap:4px}
-.ctrl-btn-sm{padding:3px 8px;background:#3a3a3a;border:1px solid #555;color:#ddd;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--font)}
-.ctrl-btn-sm:hover{background:#4a4a4a}
-.ctrl-btn-sm.danger{border-color:#6b2a2a;color:#ff9999}
-.ctrl-btn-sm.danger:hover{background:#6b2a2a}
-.toggle-sw{position:relative;width:36px;height:20px;display:inline-block}
-.toggle-sw input{display:none}
-.toggle-track{position:absolute;inset:0;background:#444;border-radius:10px;cursor:pointer;transition:background .2s}
-.toggle-track::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
-.toggle-sw input:checked+.toggle-track{background:#4a6fa8}
-.toggle-sw input:checked+.toggle-track::after{transform:translateX(16px)}
+.ctrl-lbl{font-size:11px;color:#aaa}
+.sw{position:relative;width:34px;height:18px;display:inline-block}
+.sw input{display:none}
+.sw-track{position:absolute;inset:0;background:#333;border-radius:9px;cursor:pointer;transition:background .2s}
+.sw-track::after{content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
+.sw input:checked+.sw-track{background:#3a6a9a}
+.sw input:checked+.sw-track::after{transform:translateX(16px)}
 
-/* ===== ROUTE DIAGRAM ===== */
-#route-section{border-bottom:1px solid #3a3a3a}
-#route-header{display:flex;align-items:center;gap:6px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:600;color:#ddd;user-select:none}
-#route-header:hover{background:#333}
-#route-toggle-icon{font-size:9px;color:#888;transition:transform .2s;display:inline-block}
-#route-toggle-icon.open{transform:rotate(90deg)}
-#route-diagram-body{display:none;padding:4px 14px 10px;max-height:240px;overflow-y:auto}
-#route-diagram-body.open{display:block}
-.no-line-msg{font-size:12px;color:#666;font-style:italic;padding:4px 0}
+/* ─────────────────────────────────────────
+   ROUTE DIAGRAM
+───────────────────────────────────────── */
+#route-section{border-bottom:1px solid #333}
+#route-header{display:flex;align-items:center;gap:5px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:600;color:#ccc;user-select:none}
+#route-header:hover{background:#2a2a2a}
+#rti{font-size:8px;color:#666;transition:transform .2s;display:inline-block}
+#rti.open{transform:rotate(90deg)}
+#route-body{display:none;padding:4px 12px 10px;max-height:300px;overflow-y:auto}
+#route-body.open{display:block}
+.no-msg{font-size:11px;color:#555;font-style:italic;padding:3px 0}
 
-/* ===== SETTINGS ===== */
-#settings-section{padding:8px 12px;border-bottom:1px solid #3a3a3a}
-.settings-title{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
-.settings-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.settings-label{font-size:11px;color:#bbb}
-.settings-select{background:#2a2a2a;border:1px solid #555;color:#ddd;padding:3px 6px;border-radius:4px;font-size:11px;cursor:pointer;outline:none;font-family:var(--font)}
-.settings-select:hover{border-color:#888}
+/* train section inside route diagram */
+#train-section{margin-top:8px;border-top:1px solid #2a2a2a;padding-top:8px}
+.train-section-title{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#555;margin-bottom:5px}
+.train-form{background:#1a1a1a;border:1px solid #2e2e2e;border-radius:5px;padding:8px;margin-bottom:6px}
+.train-form .ff{margin-bottom:5px}
+#train-list{display:flex;flex-direction:column;gap:4px;margin-bottom:5px}
+.train-item{
+  display:flex;align-items:center;gap:6px;
+  background:#1e1e1e;border:1px solid #2e2e2e;border-radius:4px;
+  padding:5px 8px;font-size:11px;
+}
+.train-item-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 4px currentColor}
+.train-item-info{flex:1;overflow:hidden}
+.train-item-name{font-weight:600;color:#ddd;font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.train-item-sub{font-size:9px;color:#666}
+.train-item-btns{display:flex;gap:3px}
+.ti-btn{padding:2px 6px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:3px;cursor:pointer;font-size:10px;color:#aaa;font-family:var(--font)}
+.ti-btn:hover{background:#333}
+.ti-btn.stop{border-color:#5a3a1a;color:#fa8}
+.ti-btn.stop:hover{background:#5a3a1a}
+.ti-btn.del{border-color:#5a1a1a;color:#f66}
+.ti-btn.del:hover{background:#5a1a1a}
+.ti-btn.run{border-color:#1a4a1a;color:#6f6}
+.ti-btn.run:hover{background:#1a4a1a}
+#new-train-btn{
+  width:100%;padding:5px;background:#1e3a1e;border:1px solid #2a5a2a;color:#8f8;
+  border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--font)
+}
+#new-train-btn:hover{background:#2a4a2a}
+#new-train-form{display:none}
 
-/* ===== STATS ===== */
-#stats-section{padding:10px 14px;border-bottom:1px solid #3a3a3a}
-.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+/* ─────────────────────────────────────────
+   SETTINGS
+───────────────────────────────────────── */
+#settings-section{padding:8px 12px;border-bottom:1px solid #333}
+.stitle{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#555;margin-bottom:5px}
+.srow{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.slabel{font-size:11px;color:#aaa}
+.sselect{background:#252525;border:1px solid #444;color:#ddd;padding:3px 6px;border-radius:4px;font-size:11px;cursor:pointer;outline:none;max-width:160px;font-family:var(--font)}
+
+/* ─────────────────────────────────────────
+   STATS
+───────────────────────────────────────── */
+#stats-section{padding:8px 12px;border-bottom:1px solid #333}
+.stat-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .stat-row:last-child{margin-bottom:0}
-.stat-icon{font-size:18px;opacity:.7;width:22px;text-align:center}
-.stat-value{font-size:20px;font-weight:700;color:#fff;line-height:1;font-family:var(--font)}
-.stat-label{font-size:10px;color:#888;margin-top:1px}
+.stat-icon{font-size:16px;opacity:.6;width:20px;text-align:center}
+.stat-value{font-size:18px;font-weight:700;color:#fff;line-height:1;font-family:var(--font)}
+.stat-label{font-size:10px;color:#666;margin-top:1px}
 
-/* ===== BOTTOM ===== */
-#bottom-btns{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #3a3a3a;flex-shrink:0;background:#252525}
-.bottom-btn{flex:1;padding:7px 0;background:#3a3a3a;border:1px solid #555;color:#ddd;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;transition:background .15s;font-family:var(--font)}
-.bottom-btn:hover{background:#4a4a4a}
-.bottom-btn.primary{background:#2a4a6b;border-color:#4a6fa8;color:#adc8ff}
-.bottom-btn.primary:hover{background:#3a5a7b}
+/* ─────────────────────────────────────────
+   BOTTOM BUTTONS
+───────────────────────────────────────── */
+#bottom-btns{display:flex;gap:5px;padding:8px 10px;border-top:1px solid #333;flex-shrink:0;background:#1a1a1a}
+.bottom-btn{flex:1;padding:7px 4px;background:#2a2a2a;border:1px solid #444;color:#ccc;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;transition:background .15s;font-family:var(--font);white-space:nowrap}
+.bottom-btn:hover{background:#333}
+.bottom-btn.primary{background:#1e3a5a;border-color:#3a6a9a;color:#8ad}
+.bottom-btn.primary:hover{background:#2a4a6a}
 
-/* ===== MAP ===== */
-.leaflet-container{background:#ccc}
-.leaflet-control-zoom a{background:#2b2b2b!important;color:#ddd!important;border-color:#444!important}
-.leaflet-control-zoom a:hover{background:#3a3a3a!important}
-.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#aaa!important;font-size:9px!important}
-.leaflet-control-attribution a{color:#aaa!important}
-#map-provider-bar{position:absolute;top:10px;right:10px;z-index:700}
-#map-provider-select{background:#2b2b2b;border:1px solid #555;color:#ddd;padding:5px 8px;border-radius:4px;font-size:11px;cursor:pointer;outline:none;font-family:var(--font)}
+/* ─────────────────────────────────────────
+   MAP OVERLAYS
+───────────────────────────────────────── */
+.leaflet-container{background:#d0ccc0}
+.leaflet-control-zoom a{background:#222!important;color:#ccc!important;border-color:#444!important}
+.leaflet-control-zoom a:hover{background:#2a2a2a!important}
+.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#888!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#888!important}
 
-/* ===== STATIONS ===== */
-.station-dot{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #333;cursor:pointer;transition:transform .12s;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.station-dot:hover{transform:scale(1.35)}
-.station-dot.transfer-dot{width:18px;height:18px;border:3px solid #fff;box-shadow:0 0 0 2px #555,0 2px 6px rgba(0,0,0,.6)}
+#mode-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#aaa;font-size:10px;padding:3px 8px;z-index:600;pointer-events:none;display:flex;justify-content:space-between;font-family:var(--font)}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#eee;padding:5px 16px;border-radius:16px;font-size:11px;z-index:700;pointer-events:none;display:none;white-space:nowrap;font-family:var(--font)}
 
-/* ===== POPUP ===== */
-.station-popup{background:#111;color:#eee;border-radius:6px;min-width:210px;max-width:280px;box-shadow:0 4px 24px rgba(0,0,0,.8);overflow:hidden;font-family:var(--font)}
-.sp-head{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 12px 6px;border-bottom:1px solid #252525}
-.sp-name{font-size:15px;font-weight:700;color:#fff;flex:1;line-height:1.3;outline:none;cursor:text;font-family:var(--font)}
-.sp-name:focus{border-bottom:1px dashed #555}
-.sp-close{color:#555;font-size:18px;cursor:pointer;margin-left:8px;line-height:1;flex-shrink:0}
-.sp-close:hover{color:#fff}
-.sp-borough{font-size:11px;color:#777;padding:4px 12px;border-bottom:1px solid #1a1a1a;line-height:1.6}
-.sp-riders{display:flex;align-items:center;gap:6px;padding:4px 12px;font-size:12px;color:#777;border-bottom:1px solid #1a1a1a}
-.sp-lines-row{display:flex;gap:4px;padding:6px 12px;flex-wrap:wrap;border-bottom:1px solid #1a1a1a;min-height:40px;align-items:center}
-.sp-line-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;font-family:var(--font);cursor:pointer;transition:transform .1s}
-.sp-line-badge:hover{transform:scale(1.15)}
-.sp-line-remove{font-size:9px;color:#ff6b6b;margin-left:-4px;margin-top:-8px;cursor:pointer;background:#222;border-radius:50%;width:12px;height:12px;display:flex;align-items:center;justify-content:center;line-height:1}
-.sp-line-remove:hover{background:#6b2a2a}
-.sp-add-line-area{display:flex;align-items:center;gap:4px;padding:0 12px 6px;flex-wrap:wrap}
-.sp-add-line-label{font-size:10px;color:#555;width:100%}
-.sp-mini-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;cursor:pointer;opacity:.7;transition:opacity .1s,transform .1s;font-family:var(--font)}
-.sp-mini-badge:hover{opacity:1;transform:scale(1.1)}
-.sp-mini-badge.already-on{opacity:.25;cursor:default}
-.sp-actions{display:flex;gap:6px;padding:8px 12px}
-.sp-btn{flex:1;padding:6px 0;border:none;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .1s;font-family:var(--font)}
-.sp-btn:hover{opacity:.8}
-.sp-btn-delete{background:#2a2a2a;color:#ff6b6b}
+/* map provider select (top right) */
+#map-prov-bar{position:absolute;top:8px;right:8px;z-index:700}
+#map-prov-sel{background:#222;border:1px solid #444;color:#ccc;padding:4px 7px;border-radius:4px;font-size:10px;cursor:pointer;outline:none;font-family:var(--font)}
+
+/* mobile panel toggle button */
+#panel-toggle{
+  display:none;
+  position:absolute;bottom:30px;right:12px;
+  width:44px;height:44px;border-radius:50%;
+  background:#222;border:2px solid #555;color:#fff;
+  font-size:18px;cursor:pointer;z-index:650;
+  align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+
+/* ─────────────────────────────────────────
+   STATION DOT & POPUP
+───────────────────────────────────────── */
+.sdot{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #555;cursor:pointer;transition:transform .12s;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sdot:hover{transform:scale(1.35)}
+.sdot.xfer{width:17px;height:17px;border:3px solid #fff;box-shadow:0 0 0 2px #555,0 2px 6px rgba(0,0,0,.6)}
+
+.popup{background:#111;border-radius:6px;min-width:200px;max-width:270px;box-shadow:0 4px 20px rgba(0,0,0,.8);overflow:hidden;font-family:var(--font)}
+.pp-head{display:flex;align-items:flex-start;justify-content:space-between;padding:9px 11px 5px;border-bottom:1px solid #222}
+.pp-name{font-size:14px;font-weight:700;color:#fff;flex:1;outline:none;cursor:text;line-height:1.3}
+.pp-name:focus{border-bottom:1px dashed #444}
+.pp-x{color:#555;font-size:17px;cursor:pointer;margin-left:6px;line-height:1;flex-shrink:0}
+.pp-x:hover{color:#fff}
+.pp-sub{font-size:10px;color:#666;padding:3px 11px;border-bottom:1px solid #1a1a1a;line-height:1.5}
+.pp-riders{display:flex;align-items:center;gap:5px;padding:3px 11px;font-size:11px;color:#666;border-bottom:1px solid #1a1a1a}
+.pp-lines{display:flex;gap:3px;padding:5px 11px;flex-wrap:wrap;border-bottom:1px solid #1a1a1a;min-height:38px;align-items:center}
+.plb{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;font-family:var(--font);position:relative}
+.plb-rm{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#2a2a2a;border:1px solid #555;display:flex;align-items:center;justify-content:center;font-size:8px;color:#f66;cursor:pointer;line-height:1}
+.plb-rm:hover{background:#5a1a1a}
+.pp-add{padding:4px 11px 5px;border-bottom:1px solid #1a1a1a}
+.pp-add-label{font-size:9px;color:#444;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.pp-add-row{display:flex;gap:3px;flex-wrap:wrap}
+.pmini{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:8px;cursor:pointer;opacity:.65;transition:opacity .1s,transform .1s;font-family:var(--font)}
+.pmini:hover{opacity:1;transform:scale(1.1)}
+.pmini.on{opacity:.2;cursor:default}
+.pp-actions{display:flex;gap:5px;padding:6px 11px}
+.pp-btn{flex:1;padding:5px 0;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.pp-btn:hover{opacity:.8}
+.pp-del{background:#2a2a2a;color:#f66}
 
 .leaflet-popup-content-wrapper{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 .leaflet-popup-content{margin:0!important}
 .leaflet-popup-tip-container{display:none!important}
 .leaflet-popup-close-button{display:none!important}
 
-/* ===== MODE BAR ===== */
-#mode-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#bbb;font-size:11px;padding:4px 10px;z-index:600;pointer-events:none;display:flex;justify-content:space-between;font-family:var(--font)}
+/* ─────────────────────────────────────────
+   MODALS
+───────────────────────────────────────── */
+.modal-ov{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px}
+.modal-ov.open{display:flex}
+.modal-box{background:#222;border:1px solid #444;border-radius:8px;padding:20px 24px;max-width:380px;width:100%;color:#ddd;font-family:var(--font)}
+.modal-box h2{color:#fff;margin-bottom:12px;font-size:16px}
+.modal-box p{font-size:11px;line-height:1.6;margin-bottom:6px;color:#999}
+.mbtn{background:#333;border:none;color:#ccc;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--font)}
+.mbtn:hover{background:#3a3a3a}
 
-/* ===== TOAST ===== */
-#help-toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#eee;padding:6px 18px;border-radius:20px;font-size:12px;z-index:700;pointer-events:none;display:none;white-space:nowrap;font-family:var(--font)}
+/* ─────────────────────────────────────────
+   TRAIN MARKERS ON MAP
+───────────────────────────────────────── */
+.train-marker{
+  border-radius:50%;
+  cursor:default;
+  box-shadow:0 0 6px rgba(0,0,0,.6),0 0 10px currentColor;
+  transition:none;
+}
 
-/* ===== MODALS ===== */
-.modal-overlay{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);align-items:center;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal-box{background:#2a2a2a;border:1px solid #555;border-radius:8px;padding:24px 28px;max-width:440px;width:92%;color:#ddd;font-family:var(--font)}
-.modal-box h2{color:#fff;margin-bottom:14px;font-size:18px}
-.modal-box p{font-size:12px;line-height:1.7;margin-bottom:8px;color:#aaa}
-.modal-close-btn{background:#3a3a3a;border:none;color:#ddd;padding:6px 18px;border-radius:4px;cursor:pointer;font-size:12px;font-family:var(--font)}
-.modal-close-btn:hover{background:#4a4a4a}
-
-/* edit line modal */
-#edit-line-modal .modal-box{max-width:340px}
+/* ─────────────────────────────────────────
+   MOBILE RESPONSIVE
+───────────────────────────────────────── */
+@media (max-width:640px){
+  :root{--panel-w:100vw}
+  #app{position:relative}
+  #panel{
+    position:absolute;
+    top:0;bottom:0;right:0;
+    width:var(--panel-w);
+    transform:translateX(100%);
+    z-index:800;
+    border-left:none;
+    box-shadow:-4px 0 20px rgba(0,0,0,.6);
+  }
+  #panel.mobile-open{transform:translateX(0)}
+  #mobile-close-btn{display:block}
+  #panel-toggle{display:flex}
+  #map-prov-bar{top:8px;right:8px}
+  #mode-bar span:last-child{display:none}
+}
 </style>
 </head>
 <body>
 <div id="app">
+  <!-- MAP -->
   <div id="map-wrap">
     <div id="map"></div>
     <div id="mode-bar">
       <span id="mode-label">Select a line, then click the map to add stations</span>
-      <span>ESC = deselect • Drag station to move</span>
+      <span>ESC = deselect • drag = move station</span>
     </div>
-    <div id="help-toast"></div>
-    <div id="map-provider-bar">
-      <select id="map-provider-select">
-        <option value="carto-light" selected>CartoDB Light</option>
+    <div id="toast"></div>
+    <div id="map-prov-bar">
+      <select id="map-prov-sel">
+        <option value="carto-light">CartoDB Light</option>
         <option value="osm">OpenStreetMap</option>
         <option value="carto-dark">CartoDB Dark</option>
         <option value="esri">Esri Satellite</option>
@@ -201,94 +332,110 @@ html,body{height:100%;overflow:hidden;font-family:var(--font);background:#1a1a1a
         <option value="yandex-hybrid">Яндекс Гибрид</option>
       </select>
     </div>
+    <!-- Mobile open panel button -->
+    <button id="panel-toggle" onclick="toggleMobilePanel()">☰</button>
   </div>
 
+  <!-- PANEL -->
   <div id="panel">
-    <div id="panel-scroll">
-      <div id="panel-title">Brand New Subway</div>
+    <div id="panel-header">
+      <h1>Brand New Subway</h1>
+      <button id="mobile-close-btn" onclick="toggleMobilePanel()">✕</button>
+    </div>
 
-      <!-- Preset maps -->
-      <div id="start-section">
-        <p>Load a preset map:</p>
-        <div class="start-btns">
-          <button class="start-btn" onclick="startScratch()">✦ Start from scratch</button>
-          <button class="start-btn" onclick="loadPreset('nyc2024')">2024 Present-Day Map</button>
-          <button class="start-btn" onclick="loadPreset('vignelli')">1972 Vignelli Map</button>
-          <button class="start-btn" onclick="loadPreset('nyc1967')">1967 Historical Map</button>
-        </div>
+    <div id="panel-scroll">
+
+      <!-- PRESETS -->
+      <div class="p-section">
+        <div class="p-title">Load Map</div>
+        <button class="start-btn" onclick="startScratch()">✦ Start from scratch</button>
+        <button class="start-btn" onclick="loadPreset('nyc2024')">2024 Present-Day Map</button>
+        <button class="start-btn" onclick="loadPreset('vignelli')">1972 Vignelli Map</button>
+        <button class="start-btn" onclick="loadPreset('nyc1967')">1967 Historical Map</button>
       </div>
 
-      <!-- Lines grid -->
+      <!-- LINES GRID -->
       <div id="lines-section">
-        <!-- Main rows -->
         <div class="lines-row" id="row-ace"></div>
         <div class="lines-row" id="row-bdfm"></div>
         <div class="lines-row" id="row-gjzl"></div>
         <div class="lines-row" id="row-nqrw"></div>
         <div class="lines-row" id="row-s123"></div>
         <div class="lines-row" id="row-4567"></div>
-        <!-- Extra lines -->
         <div id="extra-lines-wrap">
-          <div class="extra-section-label">Additional Lines</div>
-          <div class="lines-row" id="extra-lines-row"></div>
+          <div style="font-size:9px;color:#444;text-transform:uppercase;letter-spacing:1px;margin:4px 0 3px">Additional Lines</div>
+          <div id="extra-lines-row" class="lines-row"></div>
         </div>
-        <button id="toggle-extra-btn" onclick="toggleExtra()">Show Additional Lines</button>
-        <button id="add-custom-btn" onclick="toggleCustomForm()">+ Add Custom Line</button>
+        <button class="expand-btn" id="toggle-extra-btn" onclick="toggleExtra()">Show Additional Lines</button>
+        <button class="expand-btn" id="add-custom-btn" onclick="toggleCustomForm()">+ Add Custom Line</button>
         <div id="custom-line-form">
-          <div class="form-field">
-            <label>Label (1–4 chars)</label>
-            <input type="text" id="custom-name" placeholder="e.g. X or BQX" maxlength="4"/>
-          </div>
-          <div class="form-field">
-            <div class="color-pair">
-              <div class="color-pick"><label>Background</label><input type="color" id="custom-bg" value="#888888"/></div>
-              <div class="color-pick"><label>Text</label><input type="color" id="custom-text" value="#ffffff"/></div>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button class="form-btn form-btn-primary" onclick="addCustomLine()">Add Line</button>
-            <button class="form-btn form-btn-secondary" onclick="toggleCustomForm()">Cancel</button>
+          <div class="ff"><label>Label (1–4 chars)</label><input type="text" id="cl-name" placeholder="e.g. X" maxlength="4"/></div>
+          <div class="ff"><div class="cpair">
+            <div class="cpick"><label>Background</label><input type="color" id="cl-bg" value="#888"/></div>
+            <div class="cpick"><label>Text</label><input type="color" id="cl-fg" value="#ffffff"/></div>
+          </div></div>
+          <div class="fa-row">
+            <button class="fb fb-ok" onclick="addCustomLine()">Add Line</button>
+            <button class="fb fb-cancel" onclick="toggleCustomForm()">Cancel</button>
           </div>
         </div>
       </div>
 
-      <!-- Active line controls -->
+      <!-- ACTIVE LINE CONTROLS -->
       <div id="controls-bar">
-        <div id="active-line-indicator">
-          <div id="active-line-dot"></div>
-          <div id="active-line-label">—</div>
-          <div class="ctrl-btns">
-            <button class="ctrl-btn-sm" onclick="openEditLine()" title="Edit line">✎</button>
-            <button class="ctrl-btn-sm danger" onclick="deleteActiveLine()" title="Delete line">✕</button>
+        <div id="ali">
+          <div id="ali-dot"></div>
+          <div id="ali-label">—</div>
+          <div class="ali-btns">
+            <button class="ali-btn" onclick="openEditLine()" title="Edit line">✎ Edit</button>
+            <button class="ali-btn danger" onclick="deleteActiveLine()" title="Delete line">✕</button>
           </div>
         </div>
         <div class="ctrl-row">
-          <span class="ctrl-label">⟳ Circular / loop</span>
-          <label class="toggle-sw"><input type="checkbox" id="circular-chk" onchange="toggleCircular(this.checked)"/><div class="toggle-track"></div></label>
+          <span class="ctrl-lbl">⟳ Circular / loop</span>
+          <label class="sw"><input type="checkbox" id="circ-chk" onchange="toggleCircular(this.checked)"/><div class="sw-track"></div></label>
         </div>
         <div class="ctrl-row">
-          <span class="ctrl-label">〜 Smooth curves</span>
-          <label class="toggle-sw"><input type="checkbox" id="smooth-chk" onchange="toggleSmooth(this.checked)"/><div class="toggle-track"></div></label>
+          <span class="ctrl-lbl">〜 Smooth curves</span>
+          <label class="sw"><input type="checkbox" id="smooth-chk" onchange="toggleSmooth(this.checked)"/><div class="sw-track"></div></label>
         </div>
       </div>
 
-      <!-- Route Diagram -->
+      <!-- ROUTE DIAGRAM + TRAINS -->
       <div id="route-section">
         <div id="route-header" onclick="toggleRouteDiagram()">
-          <span id="route-toggle-icon">▶</span>&nbsp; Route Diagram
+          <span id="rti">▶</span>&nbsp; Route Diagram
         </div>
-        <div id="route-diagram-body">
-          <div id="route-diagram-content"><div class="no-line-msg">Select a line to see its route.</div></div>
+        <div id="route-body">
+          <div id="route-content"><div class="no-msg">Select a line to see its route.</div></div>
+
+          <!-- TRAINS -->
+          <div id="train-section" style="display:none">
+            <div class="train-section-title">🚇 Trains on this line</div>
+            <div id="train-list"></div>
+            <button id="new-train-btn" onclick="toggleNewTrainForm()">+ New Train</button>
+            <div id="new-train-form" class="train-form" style="margin-top:5px">
+              <div class="ff"><label>Model name</label><input type="text" id="nt-model" placeholder="e.g. R160A"/></div>
+              <div class="ff"><label>Total cars available</label><input type="number" id="nt-total" min="1" max="9999" value="60" placeholder="60"/></div>
+              <div class="ff"><label>Cars per train set</label><input type="number" id="nt-per" min="1" max="20" value="10" placeholder="10"/></div>
+              <div style="font-size:10px;color:#666;margin-bottom:5px" id="nt-count-preview">→ 6 train sets</div>
+              <div class="fa-row">
+                <button class="fb fb-ok" onclick="addTrain()">Add</button>
+                <button class="fb fb-cancel" onclick="toggleNewTrainForm()">Cancel</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Settings (font) -->
+      <!-- SETTINGS -->
       <div id="settings-section">
-        <div class="settings-title">Appearance</div>
-        <div class="settings-row">
-          <span class="settings-label">Font</span>
-          <select class="settings-select" id="font-select" onchange="changeFont(this.value)">
-            <option value="'Helvetica Neue',Helvetica,Arial,sans-serif">Helvetica (default)</option>
+        <div class="stitle">Appearance</div>
+        <div class="srow">
+          <span class="slabel">Font</span>
+          <select class="sselect" id="font-select" onchange="changeFont(this.value)">
+            <option value="'Helvetica Neue',Helvetica,Arial,sans-serif">Helvetica</option>
+            <option value="'Moscow Sans',sans-serif">Moscow Sans</option>
             <option value="'Roboto',sans-serif">Roboto</option>
             <option value="'Montserrat',sans-serif">Montserrat</option>
             <option value="'Oswald',sans-serif">Oswald</option>
@@ -298,9 +445,9 @@ html,body{height:100%;overflow:hidden;font-family:var(--font);background:#1a1a1a
             <option value="'Source Code Pro',monospace">Source Code Pro</option>
           </select>
         </div>
-        <div class="settings-row">
-          <span class="settings-label">Map tiles</span>
-          <select class="settings-select" id="map-provider-select2">
+        <div class="srow">
+          <span class="slabel">Map tiles</span>
+          <select class="sselect" id="map-prov-sel2">
             <option value="carto-light">CartoDB Light</option>
             <option value="osm">OpenStreetMap</option>
             <option value="carto-dark">CartoDB Dark</option>
@@ -312,253 +459,231 @@ html,body{height:100%;overflow:hidden;font-family:var(--font);background:#1a1a1a
         </div>
       </div>
 
-      <!-- Stats -->
+      <!-- STATS -->
       <div id="stats-section">
-        <div class="stat-row">
-          <div class="stat-icon">💳</div>
-          <div><div class="stat-value">$2.90</div><div class="stat-label">Single-ride MetroCard fare</div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-icon">🧍</div>
-          <div><div class="stat-value" id="stat-riders">—</div><div class="stat-label">Average weekday ridership</div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-icon">➡</div>
-          <div><div class="stat-value" id="stat-rating">—</div><div class="stat-label">Overall system rating</div></div>
-        </div>
+        <div class="stat-row"><div class="stat-icon">💳</div><div><div class="stat-value">$2.90</div><div class="stat-label">Single-ride fare</div></div></div>
+        <div class="stat-row"><div class="stat-icon">🧍</div><div><div class="stat-value" id="stat-riders">—</div><div class="stat-label">Avg weekday ridership</div></div></div>
+        <div class="stat-row"><div class="stat-icon">🚇</div><div><div class="stat-value" id="stat-trains">0</div><div class="stat-label">Active trains</div></div></div>
+        <div class="stat-row"><div class="stat-icon">⭐</div><div><div class="stat-value" id="stat-rating">—</div><div class="stat-label">System rating</div></div></div>
       </div>
-    </div>
+
+    </div><!-- /panel-scroll -->
 
     <div id="bottom-btns">
-      <button class="bottom-btn primary" onclick="saveToFile()">💾 Save JSON</button>
-      <button class="bottom-btn" onclick="loadFromFile()">📂 Load JSON</button>
+      <button class="bottom-btn primary" onclick="saveToFile()">💾 Save</button>
+      <button class="bottom-btn" onclick="loadFromFile()">📂 Load</button>
       <button class="bottom-btn" onclick="openAbout()">?</button>
     </div>
     <input type="file" id="file-input" accept=".json" style="display:none" onchange="handleFileLoad(event)"/>
   </div>
 </div>
 
-<!-- About Modal -->
-<div id="about-modal" class="modal-overlay">
+<!-- ABOUT MODAL -->
+<div id="about-modal" class="modal-ov">
   <div class="modal-box">
     <h2>Brand New Subway</h2>
-    <p>A subway planning game. Select a line, click the map to add stations, redesign your city's transit network.</p>
-    <p><b>Controls:</b> Click map → add station. Drag station → move. Click station → edit/add lines. ESC → deselect.</p>
-    <p><b>Multi-line stations:</b> Click a station and use the line badges in the popup to add/remove lines.</p>
-    <p><b>Save/Load:</b> Projects are saved as JSON files to your computer.</p>
-    <button class="modal-close-btn" onclick="closeAbout()">Close</button>
+    <p>Design your ideal transit network. Select a line → click map to add stations → drag to move.</p>
+    <p><b>Multi-line stations:</b> Click station → tap badge row to add/remove lines.</p>
+    <p><b>Trains:</b> Select a line → open Route Diagram → click "New Train". Trains animate along the route.</p>
+    <p><b>Save/Load:</b> JSON files saved to your computer.</p>
+    <button class="mbtn" onclick="closeAbout()">Close</button>
   </div>
 </div>
 
-<!-- Edit Line Modal -->
-<div id="edit-line-modal" class="modal-overlay">
+<!-- EDIT LINE MODAL -->
+<div id="edit-line-modal" class="modal-ov">
   <div class="modal-box">
     <h2>Edit Line</h2>
-    <div class="form-field">
-      <label>Label</label>
-      <input type="text" id="edit-line-label" maxlength="4"/>
-    </div>
-    <div class="form-field">
-      <label>Title / Description</label>
-      <input type="text" id="edit-line-title"/>
-    </div>
-    <div class="form-field">
-      <div class="color-pair">
-        <div class="color-pick"><label>Background</label><input type="color" id="edit-line-bg"/></div>
-        <div class="color-pick"><label>Text</label><input type="color" id="edit-line-fg"/></div>
-      </div>
-    </div>
-    <div class="form-actions">
-      <button class="form-btn form-btn-primary" onclick="saveEditLine()">Save Changes</button>
-      <button class="form-btn form-btn-secondary" onclick="closeEditLine()">Cancel</button>
+    <div class="ff"><label>Label (1–4 chars)</label><input type="text" id="el-label" maxlength="4"/></div>
+    <div class="ff"><label>Title / Description</label><input type="text" id="el-title"/></div>
+    <div class="ff"><div class="cpair">
+      <div class="cpick"><label>Background</label><input type="color" id="el-bg"/></div>
+      <div class="cpick"><label>Text color</label><input type="color" id="el-fg"/></div>
+    </div></div>
+    <div class="fa-row">
+      <button class="fb fb-ok" onclick="saveEditLine()">Save</button>
+      <button class="fb fb-cancel" onclick="closeEditLine()">Cancel</button>
     </div>
   </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════════════
-// CONSTANTS / PALETTE
-// ══════════════════════════════════════════════════════════════
-const C = {
-  BLUE:'#2850AD', ORANGE:'#FF6319', GREEN:'#6CBE45', BROWN:'#996633',
-  GREY:'#A7A9AC', YELLOW:'#FCCC0A', SGREY:'#808183', RED:'#EE352E',
-  DGREEN:'#00933C', PURPLE:'#B933AD', LTBLUE:'#00A1DE',
-  TEAL:'#00838A',  MAROON:'#8B0000', NAVY:'#003580',
-  LIME:'#76B900',  GOLD:'#C8A400',   PINK:'#E75480',
+// ═══════════════════════════════════════════════════════════
+// PALETTE
+// ═══════════════════════════════════════════════════════════
+const C={
+  BLUE:'#2850AD',ORANGE:'#FF6319',GREEN:'#6CBE45',BROWN:'#996633',
+  GREY:'#A7A9AC',YELLOW:'#FCCC0A',SGREY:'#808183',RED:'#EE352E',
+  DGREEN:'#00933C',PURPLE:'#B933AD',LTBLUE:'#00A1DE',
+  TEAL:'#00838A',MAROON:'#8B0000',NAVY:'#003580',
 };
 
-// ── NYC LINES (main grid) ─────────────────────────────────────
-// V is now enabled, lines 8-13 in extra
-const NYC_LINES = [
-  {id:'A',  label:'A',  bg:C.BLUE,   fg:'#fff', row:'ace',  title:'A Train – 8th Ave Express'},
-  {id:'C',  label:'C',  bg:C.BLUE,   fg:'#fff', row:'ace',  title:'C Train – 8th Ave Local'},
-  {id:'E',  label:'E',  bg:C.BLUE,   fg:'#fff', row:'ace',  title:'E Train – Queens–8th Ave'},
-  {id:'H',  label:'H',  bg:C.BLUE,   fg:'#fff', row:'ace',  title:'H – Rockaway Shuttle'},
-  {id:'K',  label:'K',  bg:C.BLUE,   fg:'#fff', row:'ace',  title:'K – Proposed'},
-  {id:'B',  label:'B',  bg:C.ORANGE, fg:'#fff', row:'bdfm', title:'B Train – 6th Ave Express'},
-  {id:'D',  label:'D',  bg:C.ORANGE, fg:'#fff', row:'bdfm', title:'D Train – 6th Ave Express'},
-  {id:'F',  label:'F',  bg:C.ORANGE, fg:'#fff', row:'bdfm', title:'F Train – 6th Ave Local'},
-  {id:'M',  label:'M',  bg:C.ORANGE, fg:'#fff', row:'bdfm', title:'M Train – 6th Ave Local'},
-  {id:'V',  label:'V',  bg:C.ORANGE, fg:'#fff', row:'bdfm', title:'V Train – 6th Ave (2001–2010)'},
-  {id:'G',  label:'G',  bg:C.GREEN,  fg:'#fff', row:'gjzl', title:'G Train – Crosstown Local'},
-  {id:'J',  label:'J',  bg:C.BROWN,  fg:'#fff', row:'gjzl', title:'J Train – Nassau St Local'},
-  {id:'Z',  label:'Z',  bg:C.BROWN,  fg:'#fff', row:'gjzl', title:'Z Train – Nassau St Express'},
-  {id:'L',  label:'L',  bg:C.GREY,   fg:'#fff', row:'gjzl', title:'L Train – 14th St–Canarsie'},
-  {id:'N',  label:'N',  bg:C.YELLOW, fg:'#000', row:'nqrw', title:'N Train – Broadway Express'},
-  {id:'Q',  label:'Q',  bg:C.YELLOW, fg:'#000', row:'nqrw', title:'Q Train – Broadway Express'},
-  {id:'R',  label:'R',  bg:C.YELLOW, fg:'#000', row:'nqrw', title:'R Train – Broadway Local'},
-  {id:'W',  label:'W',  bg:C.YELLOW, fg:'#000', row:'nqrw', title:'W Train – Whitehall–Astoria'},
-  {id:'S1', label:'S',  bg:C.SGREY,  fg:'#fff', row:'s123', title:'S – 42nd St Shuttle'},
-  {id:'S2', label:'S',  bg:C.SGREY,  fg:'#fff', row:'s123', title:'S – Franklin Av Shuttle', dimmed:true},
-  {id:'S3', label:'S',  bg:C.SGREY,  fg:'#fff', row:'s123', title:'S – Rockaway Pk Shuttle',  dimmed:true},
-  {id:'1',  label:'1',  bg:C.RED,    fg:'#fff', row:'s123', title:'1 Train – 7th Ave Local'},
-  {id:'2',  label:'2',  bg:C.RED,    fg:'#fff', row:'s123', title:'2 Train – 7th Ave Express'},
-  {id:'3',  label:'3',  bg:C.RED,    fg:'#fff', row:'s123', title:'3 Train – 7th Ave Express'},
-  {id:'4',  label:'4',  bg:C.DGREEN, fg:'#fff', row:'4567', title:'4 Train – Lex Ave Express'},
-  {id:'5',  label:'5',  bg:C.DGREEN, fg:'#fff', row:'4567', title:'5 Train – Lex Ave Express'},
-  {id:'6',  label:'6',  bg:C.DGREEN, fg:'#fff', row:'4567', title:'6 Train – Lex Ave Local'},
-  {id:'7',  label:'7',  bg:C.PURPLE, fg:'#fff', row:'4567', title:'7 Train – Flushing'},
-  {id:'SI', label:'SI', bg:C.BLUE,   fg:'#fff', row:'4567', title:'Staten Island Railway'},
-  {id:'JFK',label:'✈',  bg:C.YELLOW, fg:'#000', row:'4567', title:'JFK AirTrain'},
+// ═══════════════════════════════════════════════════════════
+// LINE DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const NYC_LINES=[
+  {id:'A', label:'A', bg:C.BLUE,   fg:'#fff',row:'ace', title:'A Train – 8th Ave Express'},
+  {id:'C', label:'C', bg:C.BLUE,   fg:'#fff',row:'ace', title:'C Train – 8th Ave Local'},
+  {id:'E', label:'E', bg:C.BLUE,   fg:'#fff',row:'ace', title:'E Train – Queens–8th Ave'},
+  {id:'H', label:'H', bg:C.BLUE,   fg:'#fff',row:'ace', title:'H – Rockaway Shuttle'},
+  {id:'K', label:'K', bg:C.BLUE,   fg:'#fff',row:'ace', title:'K – Proposed'},
+  {id:'B', label:'B', bg:C.ORANGE, fg:'#fff',row:'bdfm',title:'B Train – 6th Ave Express'},
+  {id:'D', label:'D', bg:C.ORANGE, fg:'#fff',row:'bdfm',title:'D Train – 6th Ave Express'},
+  {id:'F', label:'F', bg:C.ORANGE, fg:'#fff',row:'bdfm',title:'F Train – 6th Ave Local'},
+  {id:'M', label:'M', bg:C.ORANGE, fg:'#fff',row:'bdfm',title:'M Train – 6th Ave Local'},
+  {id:'V', label:'V', bg:C.ORANGE, fg:'#fff',row:'bdfm',title:'V Train – 6th Ave (2001–2010)'},
+  {id:'G', label:'G', bg:C.GREEN,  fg:'#fff',row:'gjzl',title:'G Train – Crosstown Local'},
+  {id:'J', label:'J', bg:C.BROWN,  fg:'#fff',row:'gjzl',title:'J Train – Nassau St Local'},
+  {id:'Z', label:'Z', bg:C.BROWN,  fg:'#fff',row:'gjzl',title:'Z Train – Nassau St Express'},
+  {id:'L', label:'L', bg:C.GREY,   fg:'#fff',row:'gjzl',title:'L Train – 14th St–Canarsie'},
+  {id:'N', label:'N', bg:C.YELLOW, fg:'#000',row:'nqrw',title:'N Train – Broadway Express'},
+  {id:'Q', label:'Q', bg:C.YELLOW, fg:'#000',row:'nqrw',title:'Q Train – Broadway Express'},
+  {id:'R', label:'R', bg:C.YELLOW, fg:'#000',row:'nqrw',title:'R Train – Broadway Local'},
+  {id:'W', label:'W', bg:C.YELLOW, fg:'#000',row:'nqrw',title:'W Train – Whitehall–Astoria'},
+  {id:'S1',label:'S', bg:C.SGREY,  fg:'#fff',row:'s123',title:'S – 42nd St Shuttle'},
+  {id:'S2',label:'S', bg:C.SGREY,  fg:'#fff',row:'s123',title:'S – Franklin Av Shuttle',dimmed:true},
+  {id:'S3',label:'S', bg:C.SGREY,  fg:'#fff',row:'s123',title:'S – Rockaway Pk Shuttle', dimmed:true},
+  {id:'1', label:'1', bg:C.RED,    fg:'#fff',row:'s123',title:'1 Train – 7th Ave Local'},
+  {id:'2', label:'2', bg:C.RED,    fg:'#fff',row:'s123',title:'2 Train – 7th Ave Express'},
+  {id:'3', label:'3', bg:C.RED,    fg:'#fff',row:'s123',title:'3 Train – 7th Ave Express'},
+  {id:'4', label:'4', bg:C.DGREEN, fg:'#fff',row:'4567',title:'4 Train – Lex Ave Express'},
+  {id:'5', label:'5', bg:C.DGREEN, fg:'#fff',row:'4567',title:'5 Train – Lex Ave Express'},
+  {id:'6', label:'6', bg:C.DGREEN, fg:'#fff',row:'4567',title:'6 Train – Lex Ave Local'},
+  {id:'7', label:'7', bg:C.PURPLE, fg:'#fff',row:'4567',title:'7 Train – Flushing'},
+  {id:'SI',label:'SI',bg:C.BLUE,   fg:'#fff',row:'4567',title:'Staten Island Railway'},
+  {id:'JFK',label:'✈',bg:C.YELLOW,fg:'#000',row:'4567',title:'JFK AirTrain'},
 ];
 
-// ── EXTRA LINES (including 8–13) ──────────────────────────────
-const EXTRA_LINES = [
-  // Speculative / historical
-  {id:'T',  label:'T',  bg:C.LTBLUE, fg:'#fff', title:'T – 2nd Ave Subway'},
-  {id:'BQX',label:'BQX',bg:'#556',   fg:'#fff', title:'BQX – Brooklyn–Queens Connector'},
-  {id:'Tb', label:'Tb', bg:C.YELLOW, fg:'#000', title:'TriboroRX'},
-  {id:'MJ', label:'MJ', bg:C.PURPLE, fg:'#fff', title:'Metro-Jamaica'},
-  // Historical numbered lines (IND/BMT era)
-  {id:'8',  label:'8',  bg:C.MAROON, fg:'#fff', title:'8 – Historical Line'},
-  {id:'9',  label:'9',  bg:C.RED,    fg:'#fff', title:'9 – 7th Ave Skip-Stop (disc. 2005)'},
-  {id:'10', label:'10', bg:C.DGREEN, fg:'#fff', title:'10 – Proposed Triboro Line'},
-  {id:'11', label:'11', bg:C.TEAL,   fg:'#fff', title:'11 – Historical / Proposed'},
-  {id:'12', label:'12', bg:C.NAVY,   fg:'#fff', title:'12 – Historical IND 2nd System'},
-  {id:'13', label:'13', bg:C.GOLD,   fg:'#000', title:'13 – Proposed / Historical'},
+// Extra lines — 8,10,12 = DGREEN (like 4,5,6); 9,13 = RED (like 1,2,3); 11 = PURPLE (like 7)
+const EXTRA_LINES=[
+  {id:'T',  label:'T',  bg:C.LTBLUE,fg:'#fff',title:'T – 2nd Ave Subway'},
+  {id:'BQX',label:'BQX',bg:'#556',  fg:'#fff',title:'BQX – Brooklyn–Queens Connector'},
+  {id:'Tb', label:'Tb', bg:C.YELLOW,fg:'#000',title:'TriboroRX'},
+  {id:'MJ', label:'MJ', bg:C.PURPLE,fg:'#fff',title:'Metro-Jamaica'},
+  {id:'8',  label:'8',  bg:C.DGREEN,fg:'#fff',title:'8 – Proposed (Lex group)'},
+  {id:'9',  label:'9',  bg:C.RED,   fg:'#fff',title:'9 – 7th Ave Skip-Stop (disc. 2005)'},
+  {id:'10', label:'10', bg:C.DGREEN,fg:'#fff',title:'10 – Triboro / Proposed'},
+  {id:'11', label:'11', bg:C.PURPLE,fg:'#fff',title:'11 – Proposed (Flushing group)'},
+  {id:'12', label:'12', bg:C.DGREEN,fg:'#fff',title:'12 – IND 2nd System (hist.)'},
+  {id:'13', label:'13', bg:C.RED,   fg:'#fff',title:'13 – Proposed'},
 ];
 
-const MAP_PROVIDERS = {
-  'carto-light': {url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',        opts:{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}},
-  'osm':         {url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                    opts:{attribution:'© OpenStreetMap',maxZoom:19}},
-  'carto-dark':  {url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',         opts:{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}},
-  'esri':        {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts:{attribution:'© Esri',maxZoom:18}},
-  'yandex-map':  {url:'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=ru_RU', opts:{attribution:'© Яндекс',maxZoom:19}},
-  'yandex-sat':  {url:'https://core-sat.maps.yandex.net/tiles?l=sat&x={x}&y={y}&z={z}&scale=1&lang=ru_RU',           opts:{attribution:'© Яндекс',maxZoom:19}},
-  'yandex-hybrid':{hybrid:true, layers:[
+const MAP_PROVIDERS={
+  'carto-light':{url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',opts:{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}},
+  'osm':        {url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',            opts:{attribution:'© OpenStreetMap',maxZoom:19}},
+  'carto-dark': {url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', opts:{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}},
+  'esri':       {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',opts:{attribution:'© Esri',maxZoom:18}},
+  'yandex-map': {url:'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=ru_RU',opts:{attribution:'© Яндекс',maxZoom:19}},
+  'yandex-sat': {url:'https://core-sat.maps.yandex.net/tiles?l=sat&x={x}&y={y}&z={z}&scale=1&lang=ru_RU',          opts:{attribution:'© Яндекс',maxZoom:19}},
+  'yandex-hybrid':{hybrid:true,layers:[
     {url:'https://core-sat.maps.yandex.net/tiles?l=sat&x={x}&y={y}&z={z}&scale=1&lang=ru_RU'},
-    {url:'https://core-renderer-tiles.maps.yandex.net/tiles?l=skl&x={x}&y={y}&z={z}&scale=1&lang=ru_RU'}
-  ], opts:{attribution:'© Яндекс',maxZoom:19}},
+    {url:'https://core-renderer-tiles.maps.yandex.net/tiles?l=skl&x={x}&y={y}&z={z}&scale=1&lang=ru_RU'},
+  ],opts:{attribution:'© Яндекс',maxZoom:19}},
 };
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // STATE
-// ══════════════════════════════════════════════════════════════
-let map, currentTile=null, hybridLayers=[];
-let activeLineId = null;
-let lines = {};    // id → {id,label,bg,fg,title,stations:[sid],circular,smooth,polylines:[],custom,disabled?}
-let stations = {}; // id → {id,latlng,name,borough,ridership,lineIds:[lid],marker}
-let extraVisible = false;
-let routeDiagramOpen = false;
-let dragState = null;
+// ═══════════════════════════════════════════════════════════
+let map,currentTile=null,hybridLayers=[];
+let activeLineId=null;
+let lines={};    // id → {id,label,bg,fg,title,stations:[],circular,smooth,polylines:[],custom,trains:[]}
+let stations={};  // id → {id,latlng,name,borough,ridership,lineIds:[],marker}
+let extraVisible=false;
+let routeOpen=false;
+let dragState=null;
+// Trains: {id, lineId, model, totalCars, carsPerSet, count, running, markers:[], progress:[], direction:[]}
+let trainAnimFrame=null;
 
-const genId = () => '_'+Math.random().toString(36).substr(2,9);
+const genId=()=>'_'+Math.random().toString(36).substr(2,9);
 
-// ══════════════════════════════════════════════════════════════
-// MAP
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// MAP INIT
+// ═══════════════════════════════════════════════════════════
 function initMap(){
-  map = L.map('map',{center:[40.728,-73.944],zoom:12});
+  map=L.map('map',{center:[40.728,-73.944],zoom:12,zoomControl:true});
   switchTiles('carto-light');
   map.on('click',onMapClick);
   map.on('mousemove',onMouseMove);
   map.on('mouseup',onMouseUp);
 
-  const sel1 = document.getElementById('map-provider-select');
-  const sel2 = document.getElementById('map-provider-select2');
-  function onProviderChange(v){ switchTiles(v); sel1.value=v; sel2.value=v; }
-  sel1.addEventListener('change',e=>onProviderChange(e.target.value));
-  sel2.addEventListener('change',e=>onProviderChange(e.target.value));
+  const s1=document.getElementById('map-prov-sel');
+  const s2=document.getElementById('map-prov-sel2');
+  function ch(v){switchTiles(v);s1.value=v;s2.value=v;}
+  s1.addEventListener('change',e=>ch(e.target.value));
+  s2.addEventListener('change',e=>ch(e.target.value));
 }
 
 function switchTiles(key){
   if(currentTile){map.removeLayer(currentTile);currentTile=null;}
   hybridLayers.forEach(l=>map.removeLayer(l));hybridLayers=[];
   const p=MAP_PROVIDERS[key];if(!p)return;
-  if(p.hybrid){
-    p.layers.forEach(lc=>{const t=L.tileLayer(lc.url,p.opts);t.addTo(map);hybridLayers.push(t);});
-  } else {
-    currentTile=L.tileLayer(p.url,p.opts);currentTile.addTo(map);
-  }
+  if(p.hybrid){p.layers.forEach(lc=>{const t=L.tileLayer(lc.url,p.opts);t.addTo(map);hybridLayers.push(t);});}
+  else{currentTile=L.tileLayer(p.url,p.opts);currentTile.addTo(map);}
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // FONT
-// ══════════════════════════════════════════════════════════════
-function changeFont(fontValue){
-  document.documentElement.style.setProperty('--font',fontValue);
-  // also update all station popups (live)
-  document.querySelectorAll('.station-popup,.line-btn,.sp-line-badge,.sp-mini-badge').forEach(el=>{
-    el.style.fontFamily=fontValue;
-  });
+// ═══════════════════════════════════════════════════════════
+function changeFont(v){
+  document.documentElement.style.setProperty('--font',v);
 }
 
-// ══════════════════════════════════════════════════════════════
-// LINE DATA
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// MOBILE PANEL
+// ═══════════════════════════════════════════════════════════
+function toggleMobilePanel(){
+  document.getElementById('panel').classList.toggle('mobile-open');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ENSURE LINE DATA
+// ═══════════════════════════════════════════════════════════
 function ensureLine(def){
   if(!lines[def.id])
-    lines[def.id]={...def,stations:[],circular:false,smooth:false,polylines:[],custom:false};
+    lines[def.id]={...def,stations:[],circular:false,smooth:false,polylines:[],custom:false,trains:[]};
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // BUILD PANEL
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function buildLinesPanel(){
   const ROWS={ace:'row-ace',bdfm:'row-bdfm',gjzl:'row-gjzl',nqrw:'row-nqrw',s123:'row-s123','4567':'row-4567'};
   Object.values(ROWS).forEach(id=>document.getElementById(id).innerHTML='');
   document.getElementById('extra-lines-row').innerHTML='';
 
-  NYC_LINES.forEach(def=>{
-    ensureLine(def);
-    const row=document.getElementById(ROWS[def.row]);
-    if(row)row.appendChild(makeBtn(def));
-  });
-  EXTRA_LINES.forEach(def=>{
-    ensureLine(def);
-    document.getElementById('extra-lines-row').appendChild(makeBtn(def));
-  });
-  Object.values(lines).filter(l=>l.custom).forEach(def=>{
-    document.getElementById('extra-lines-row').appendChild(makeBtn(def));
-  });
+  NYC_LINES.forEach(def=>{ensureLine(def);const r=document.getElementById(ROWS[def.row]);if(r)r.appendChild(makeBtn(def));});
+  EXTRA_LINES.forEach(def=>{ensureLine(def);document.getElementById('extra-lines-row').appendChild(makeBtn(def));});
+  Object.values(lines).filter(l=>l.custom).forEach(def=>document.getElementById('extra-lines-row').appendChild(makeBtn(def)));
   updateControlsBar();
+  updateStatTrains();
 }
 
 function makeBtn(def){
+  const line=lines[def.id]||def;
+  const hasTrains=line.trains&&line.trains.some(t=>t.running);
   const btn=document.createElement('div');
-  btn.className='line-btn'+(def.disabled?' disabled':'')+(activeLineId===def.id?' active':'');
-  btn.style.background=def.bg;
-  btn.style.color=def.fg;
+  btn.className='line-btn'+(def.disabled?' disabled':'')+(activeLineId===def.id?' active':'')+(hasTrains?' has-trains':'');
+  btn.style.background=line.bg||def.bg;
+  btn.style.color=line.fg||def.fg;
   if(def.dimmed)btn.style.opacity='0.65';
-  btn.textContent=def.label;
-  btn.title=def.title||def.label;
+  btn.textContent=line.label||def.label;
+  btn.title=line.title||def.title||def.label;
+  // train indicator dot
+  const dot=document.createElement('div');dot.className='train-dot';btn.appendChild(dot);
   if(!def.disabled)btn.addEventListener('click',()=>selectLine(def.id));
   return btn;
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // SELECT / DESELECT
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function selectLine(id){
   activeLineId=id;
   buildLinesPanel();
   updateControlsBar();
   updateRouteDiagram();
   updateModeLabel();
-  const l=lines[id];
-  showToast('Line '+l.label+(l.title?' – '+l.title.split('–')[1]||'':'')+' selected');
 }
-
 function deselectLine(){
   activeLineId=null;
   buildLinesPanel();
@@ -572,90 +697,76 @@ function updateControlsBar(){
   if(!activeLineId){bar.classList.remove('visible');return;}
   bar.classList.add('visible');
   const l=lines[activeLineId];
-  document.getElementById('active-line-dot').style.background=l.bg;
-  document.getElementById('active-line-label').textContent=(l.title||l.label);
-  document.getElementById('circular-chk').checked=l.circular||false;
+  document.getElementById('ali-dot').style.background=l.bg;
+  document.getElementById('ali-label').textContent=l.title||l.label;
+  document.getElementById('circ-chk').checked=l.circular||false;
   document.getElementById('smooth-chk').checked=l.smooth||false;
 }
 
 function toggleCircular(v){if(!activeLineId)return;lines[activeLineId].circular=v;redrawLine(lines[activeLineId]);updateRouteDiagram();}
 function toggleSmooth(v){if(!activeLineId)return;lines[activeLineId].smooth=v;redrawLine(lines[activeLineId]);}
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // EDIT / DELETE LINE
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function openEditLine(){
   if(!activeLineId)return;
   const l=lines[activeLineId];
-  document.getElementById('edit-line-label').value=l.label;
-  document.getElementById('edit-line-title').value=l.title||'';
-  document.getElementById('edit-line-bg').value=l.bg;
-  document.getElementById('edit-line-fg').value=l.fg;
+  document.getElementById('el-label').value=l.label;
+  document.getElementById('el-title').value=l.title||'';
+  document.getElementById('el-bg').value=l.bg;
+  document.getElementById('el-fg').value=l.fg;
   document.getElementById('edit-line-modal').classList.add('open');
 }
 function closeEditLine(){document.getElementById('edit-line-modal').classList.remove('open');}
 function saveEditLine(){
   if(!activeLineId)return;
   const l=lines[activeLineId];
-  l.label=document.getElementById('edit-line-label').value.trim()||l.label;
-  l.title=document.getElementById('edit-line-title').value.trim();
-  l.bg=document.getElementById('edit-line-bg').value;
-  l.fg=document.getElementById('edit-line-fg').value;
-  // update marker borders
+  const newLabel=document.getElementById('el-label').value.trim()||l.label;
+  const newTitle=document.getElementById('el-title').value.trim();
+  const newBg=document.getElementById('el-bg').value;
+  const newFg=document.getElementById('el-fg').value;
+  l.label=newLabel;l.title=newTitle;l.bg=newBg;l.fg=newFg;
   l.stations.forEach(sid=>{const st=stations[sid];if(st)refreshMarker(st);});
   redrawLine(l);
-  buildLinesPanel();
-  updateControlsBar();
-  closeEditLine();
+  buildLinesPanel();updateControlsBar();closeEditLine();
   showToast('Line updated!');
 }
 
 function deleteActiveLine(){
   if(!activeLineId)return;
   const l=lines[activeLineId];
-  if(!confirm('Delete line "'+l.label+'" and all its stations?'))return;
-  // remove stations unique to this line
+  if(!confirm('Delete line "'+l.label+'"?'))return;
+  stopAllTrainsOnLine(activeLineId);
   l.stations.forEach(sid=>{
     const st=stations[sid];if(!st)return;
     st.lineIds=st.lineIds.filter(lid=>lid!==activeLineId);
-    if(st.lineIds.length===0){
-      if(st.marker)map.removeLayer(st.marker);
-      delete stations[sid];
-    } else {
-      refreshMarker(st);
-    }
+    if(st.lineIds.length===0){if(st.marker)map.removeLayer(st.marker);delete stations[sid];}
+    else refreshMarker(st);
   });
   l.polylines.forEach(p=>map.removeLayer(p));
   delete lines[activeLineId];
   activeLineId=null;
-  buildLinesPanel();
-  updateRouteDiagram();
-  updateModeLabel();
-  updateStats();
+  buildLinesPanel();updateRouteDiagram();updateModeLabel();updateStats();
   showToast('Line deleted.');
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // MAP CLICK → ADD STATION
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function onMapClick(e){
   if(!activeLineId)return;
   if(dragState&&dragState.moved){dragState=null;return;}
   const line=lines[activeLineId];if(!line)return;
   const sid=genId();
-  const st={
-    id:sid, latlng:[e.latlng.lat,e.latlng.lng],
+  const st={id:sid,latlng:[e.latlng.lat,e.latlng.lng],
     name:'Station '+(line.stations.length+1),
     borough:boroughOf(e.latlng),
     ridership:Math.floor(Math.random()*7000)+600,
-    lineIds:[activeLineId], marker:null
-  };
-  stations[sid]=st;
-  line.stations.push(sid);
-  createMarker(st);
-  redrawLine(line);
-  updateRouteDiagram();
-  updateStats();
+    lineIds:[activeLineId],marker:null};
+  stations[sid]=st;line.stations.push(sid);
+  createMarker(st);redrawLine(line);
+  updateRouteDiagram();updateStats();
 }
 
 function boroughOf(ll){
@@ -666,42 +777,30 @@ function boroughOf(ll){
   return 'Manhattan';
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // MARKERS
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function createMarker(st){
-  const el=document.createElement('div');
-  el.className='station-dot';
-  styleMarkerEl(el,st);
-  const icon=L.divIcon({html:el,className:'',iconSize:[14,14],iconAnchor:[7,7]});
+  const el=document.createElement('div');el.className='sdot';styleMarkerEl(el,st);
+  const icon=L.divIcon({html:el,className:'',iconSize:[13,13],iconAnchor:[6,6]});
   const m=L.marker(st.latlng,{icon,draggable:false,zIndexOffset:200});
   m.on('click',ev=>{L.DomEvent.stopPropagation(ev);if(dragState&&dragState.moved)return;openPopup(st.id);});
   m.on('mousedown',ev=>{L.DomEvent.stopPropagation(ev);dragState={sid:st.id,moved:false};map.dragging.disable();});
-  m.addTo(map);
-  st.marker=m;
+  m.addTo(map);st.marker=m;
 }
-
 function styleMarkerEl(el,st){
-  if(st.lineIds.length>1){
-    el.classList.add('transfer-dot');
-    el.style.borderColor='#fff';
-  } else {
-    el.classList.remove('transfer-dot');
-    const fl=lines[st.lineIds[0]];
-    el.style.borderColor=fl?fl.bg:'#888';
-  }
+  if(st.lineIds.length>1){el.classList.add('xfer');el.style.borderColor='#fff';}
+  else{el.classList.remove('xfer');const fl=lines[st.lineIds[0]];el.style.borderColor=fl?fl.bg:'#888';}
 }
 function refreshMarker(st){
   if(!st.marker)return;
-  const el=st.marker.getElement();
-  if(!el)return;
-  const dot=el.querySelector('.station-dot');
-  if(dot)styleMarkerEl(dot,st);
+  const el=st.marker.getElement();if(!el)return;
+  const d=el.querySelector('.sdot');if(d)styleMarkerEl(d,st);
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // DRAG
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function onMouseMove(e){
   if(!dragState)return;
   dragState.moved=true;
@@ -712,112 +811,95 @@ function onMouseMove(e){
 }
 function onMouseUp(){if(dragState){setTimeout(()=>{dragState=null;},60);map.dragging.enable();}}
 
-// ══════════════════════════════════════════════════════════════
-// POPUP — multi-line station support
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// POPUP — multi-line
+// ═══════════════════════════════════════════════════════════
 function openPopup(sid){
   const st=stations[sid];if(!st)return;
   map.closePopup();
+  const wrap=document.createElement('div');wrap.className='popup';
 
-  const wrap=document.createElement('div');wrap.className='station-popup';
-
-  // HEAD
-  const head=document.createElement('div');head.className='sp-head';
-  const nameEl=document.createElement('div');nameEl.className='sp-name';
+  const head=document.createElement('div');head.className='pp-head';
+  const nameEl=document.createElement('div');nameEl.className='pp-name';
   nameEl.contentEditable='true';nameEl.textContent=st.name;
   nameEl.addEventListener('blur',()=>{st.name=nameEl.textContent.trim()||st.name;nameEl.textContent=st.name;updateRouteDiagram();});
   nameEl.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();nameEl.blur();}});
-  const closeX=document.createElement('div');closeX.className='sp-close';closeX.innerHTML='&times;';
-  closeX.addEventListener('click',()=>map.closePopup());
-  head.append(nameEl,closeX);
+  const px=document.createElement('div');px.className='pp-x';px.innerHTML='&times;';
+  px.addEventListener('click',()=>map.closePopup());
+  head.append(nameEl,px);
 
-  // BOROUGH / RIDERS
-  const bor=document.createElement('div');bor.className='sp-borough';
-  bor.innerHTML=st.borough+(st.lineIds.length>1?' <span style="color:#4a8">⇄ Transfer station</span>':'');
-  const rid=document.createElement('div');rid.className='sp-riders';
+  const sub=document.createElement('div');sub.className='pp-sub';
+  sub.innerHTML=st.borough+(st.lineIds.length>1?' &nbsp;·&nbsp; <span style="color:#4a8">Transfer</span>':'');
+
+  const rid=document.createElement('div');rid.className='pp-riders';
   rid.innerHTML='🧍 '+st.ridership.toLocaleString();
 
-  // CURRENT LINES (with remove button per line)
-  const linesRow=document.createElement('div');linesRow.className='sp-lines-row';
-  function rebuildLinesRow(){
+  const linesRow=document.createElement('div');linesRow.className='pp-lines';
+  function rebuildBadges(){
     linesRow.innerHTML='';
     st.lineIds.forEach(lid=>{
       const l=lines[lid];if(!l)return;
-      const wrap2=document.createElement('div');wrap2.style.cssText='display:flex;flex-direction:column;align-items:center;position:relative';
-      const badge=document.createElement('div');badge.className='sp-line-badge';
-      badge.style.background=l.bg;badge.style.color=l.fg;badge.textContent=l.label;
-      badge.title=l.title||l.label;
-      const rmBtn=document.createElement('div');rmBtn.className='sp-line-remove';rmBtn.textContent='×';
-      rmBtn.title='Remove from this line';
-      rmBtn.addEventListener('click',()=>{
-        // remove station from line
+      const wrap2=document.createElement('div');wrap2.className='plb';
+      wrap2.style.background=l.bg;wrap2.style.color=l.fg;wrap2.textContent=l.label;
+      wrap2.title=l.title||l.label;
+      const rm=document.createElement('div');rm.className='plb-rm';rm.textContent='×';
+      rm.addEventListener('click',()=>{
         st.lineIds=st.lineIds.filter(x=>x!==lid);
         const line=lines[lid];
         if(line){line.stations=line.stations.filter(s=>s!==sid);redrawLine(line);}
-        if(st.lineIds.length===0){
-          // delete orphan station
-          if(st.marker)map.removeLayer(st.marker);
-          delete stations[sid];
-          map.closePopup();
-          updateStats();return;
-        }
-        refreshMarker(st);rebuildLinesRow();rebuildAddArea();updateRouteDiagram();updateStats();
+        if(st.lineIds.length===0){if(st.marker)map.removeLayer(st.marker);delete stations[sid];map.closePopup();updateStats();return;}
+        refreshMarker(st);rebuildBadges();rebuildAdd();updateRouteDiagram();updateStats();
       });
-      wrap2.append(badge,rmBtn);linesRow.append(wrap2);
+      wrap2.appendChild(rm);linesRow.appendChild(wrap2);
     });
   }
-  rebuildLinesRow();
+  rebuildBadges();
 
-  // ADD TO ANOTHER LINE
-  const addArea=document.createElement('div');addArea.className='sp-add-line-area';
-  const addLabel=document.createElement('div');addLabel.className='sp-add-line-label';
-  addLabel.textContent='Add to line:';
+  const addArea=document.createElement('div');addArea.className='pp-add';
+  const addLabel=document.createElement('div');addLabel.className='pp-add-label';addLabel.textContent='Add to line:';
   addArea.appendChild(addLabel);
-  function rebuildAddArea(){
-    // remove all except label
-    while(addArea.children.length>1)addArea.removeChild(addArea.lastChild);
-    const allLines=[...NYC_LINES,...EXTRA_LINES,...Object.values(lines).filter(l=>l.custom)];
-    allLines.forEach(def=>{
+  const addRow=document.createElement('div');addRow.className='pp-add-row';
+  addArea.appendChild(addRow);
+  function rebuildAdd(){
+    addRow.innerHTML='';
+    const allDefs=[...NYC_LINES,...EXTRA_LINES,...Object.values(lines).filter(l=>l.custom)];
+    allDefs.forEach(def=>{
       if(def.disabled)return;
       const l=lines[def.id];if(!l)return;
       const already=st.lineIds.includes(def.id);
-      const mini=document.createElement('div');mini.className='sp-mini-badge'+(already?' already-on':'');
-      mini.style.background=l.bg;mini.style.color=l.fg;mini.textContent=l.label;
-      mini.title=already?'Already on this line':('Add to '+l.label);
-      if(!already){
-        mini.addEventListener('click',()=>{
-          st.lineIds.push(def.id);
-          if(!l.stations.includes(sid)){l.stations.push(sid);redrawLine(l);}
-          refreshMarker(st);rebuildLinesRow();rebuildAddArea();updateRouteDiagram();updateStats();
-        });
-      }
-      addArea.appendChild(mini);
+      const m=document.createElement('div');m.className='pmini'+(already?' on':'');
+      m.style.background=l.bg;m.style.color=l.fg;m.textContent=l.label;
+      m.title=already?'Already on this line':'Add to '+l.label;
+      if(!already){m.addEventListener('click',()=>{
+        st.lineIds.push(def.id);
+        if(!l.stations.includes(sid)){l.stations.push(sid);redrawLine(l);}
+        refreshMarker(st);rebuildBadges();rebuildAdd();updateRouteDiagram();updateStats();
+      });}
+      addRow.appendChild(m);
     });
   }
-  rebuildAddArea();
+  rebuildAdd();
 
-  // ACTIONS
-  const acts=document.createElement('div');acts.className='sp-actions';
-  const delBtn=document.createElement('button');delBtn.className='sp-btn sp-btn-delete';delBtn.textContent='Delete Station';
-  delBtn.addEventListener('click',()=>{deleteStation(sid);map.closePopup();});
-  acts.appendChild(delBtn);
+  const acts=document.createElement('div');acts.className='pp-actions';
+  const del=document.createElement('button');del.className='pp-btn pp-del';del.textContent='Delete Station';
+  del.addEventListener('click',()=>{deleteStation(sid);map.closePopup();});
+  acts.appendChild(del);
 
-  wrap.append(head,bor,rid,linesRow,addArea,acts);
-  L.popup({maxWidth:300,closeButton:false,autoClose:true}).setLatLng(st.latlng).setContent(wrap).openOn(map);
+  wrap.append(head,sub,rid,linesRow,addArea,acts);
+  L.popup({maxWidth:290,closeButton:false,autoClose:true}).setLatLng(st.latlng).setContent(wrap).openOn(map);
 }
 
 function deleteStation(sid){
   const st=stations[sid];if(!st)return;
   if(st.marker)map.removeLayer(st.marker);
   st.lineIds.forEach(lid=>{const l=lines[lid];if(!l)return;l.stations=l.stations.filter(s=>s!==sid);redrawLine(l);});
-  delete stations[sid];
-  updateRouteDiagram();updateStats();
+  delete stations[sid];updateRouteDiagram();updateStats();
 }
 
-// ══════════════════════════════════════════════════════════════
-// SMOOTH CURVES – Catmull-Rom
-// ══════════════════════════════════════════════════════════════
-function catmullRom(pts,closed,steps=16){
+// ═══════════════════════════════════════════════════════════
+// POLYLINES + CATMULL-ROM
+// ═══════════════════════════════════════════════════════════
+function catmullRom(pts,closed,steps=14){
   if(pts.length<2)return pts;
   const ext=closed?[pts[pts.length-1],...pts,pts[0],pts[1]]:[pts[0],...pts,pts[pts.length-1]];
   const out=[];
@@ -842,58 +924,267 @@ function redrawLine(line){
   const closed=line.circular&&pts.length>2;
   if(closed)pts=[...pts,pts[0]];
   const draw=(line.smooth&&pts.length>=2)?catmullRom(closed?pts.slice(0,-1):pts,closed):pts;
-  const glow=L.polyline(draw,{color:line.bg,weight:13,opacity:.13,lineJoin:'round',lineCap:'round'});
-  const main=L.polyline(draw,{color:line.bg,weight:5, opacity:.95,lineJoin:'round',lineCap:'round'});
+  const glow=L.polyline(draw,{color:line.bg,weight:12,opacity:.12,lineJoin:'round',lineCap:'round'});
+  const main=L.polyline(draw,{color:line.bg,weight:5, opacity:.92,lineJoin:'round',lineCap:'round'});
   glow.addTo(map);main.addTo(map);
   line.polylines=[glow,main];
 }
 
-// ══════════════════════════════════════════════════════════════
-// ROUTE DIAGRAM
-// ══════════════════════════════════════════════════════════════
-function toggleRouteDiagram(){
-  routeDiagramOpen=!routeDiagramOpen;
-  document.getElementById('route-diagram-body').className=routeDiagramOpen?'open':'';
-  document.getElementById('route-toggle-icon').className=routeDiagramOpen?'open':'';
+// Build interpolated path (flat array of [lat,lng]) for train animation
+function buildLinePath(line){
+  if(line.stations.length<2)return[];
+  let pts=line.stations.map(sid=>{const st=stations[sid];return st?st.latlng:null;}).filter(Boolean);
+  if(pts.length<2)return[];
+  const closed=line.circular&&pts.length>2;
+  if(closed)pts=[...pts,pts[0]];
+  if(line.smooth)return catmullRom(closed?pts.slice(0,-1):pts,closed,20);
+  // dense linear interpolation for smooth movement even without curves
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1];
+    const steps=Math.max(10,Math.round(L.latLng(a).distanceTo(L.latLng(b))/50));
+    for(let s=0;s<steps;s++){
+      const t=s/steps;
+      out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]);
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
 }
+
+// ═══════════════════════════════════════════════════════════
+// TRAINS
+// ═══════════════════════════════════════════════════════════
+// train = {id, lineId, model, totalCars, carsPerSet, count, running, markers:[], progress:[], directions:[]}
+// progress[i] = float 0..1 along the path
+
+function toggleNewTrainForm(){
+  const f=document.getElementById('new-train-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')updateTrainCountPreview();
+}
+
+function updateTrainCountPreview(){
+  const total=parseInt(document.getElementById('nt-total').value)||0;
+  const per=parseInt(document.getElementById('nt-per').value)||1;
+  const count=Math.floor(total/Math.max(1,per));
+  document.getElementById('nt-count-preview').textContent='→ '+count+' train set'+(count!==1?'s':'');
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='nt-total'||e.target.id==='nt-per')updateTrainCountPreview();
+});
+
+function addTrain(){
+  if(!activeLineId)return;
+  const model=document.getElementById('nt-model').value.trim()||'Train';
+  const total=parseInt(document.getElementById('nt-total').value)||60;
+  const per=parseInt(document.getElementById('nt-per').value)||10;
+  const count=Math.max(1,Math.floor(total/Math.max(1,per)));
+  const line=lines[activeLineId];if(!line)return;
+
+  const tid=genId();
+  const train={id:tid,lineId:activeLineId,model,totalCars:total,carsPerSet:per,count,running:true,markers:[],progress:[],directions:[]};
+  // Distribute trains evenly along path 0..1
+  for(let i=0;i<count;i++){
+    train.progress.push(i/count);
+    train.directions.push(1);
+  }
+  line.trains.push(train);
+  spawnTrainMarkers(train,line);
+  startAnimLoop();
+  buildLinesPanel();
+  updateTrainList();
+  document.getElementById('new-train-form').style.display='none';
+  document.getElementById('nt-model').value='';
+  showToast('Added '+count+' train'+(count>1?'s':'')+' ('+model+')');
+}
+
+function spawnTrainMarkers(train,line){
+  train.markers.forEach(m=>map.removeLayer(m));
+  train.markers=[];
+  if(!train.running)return;
+  const path=buildLinePath(line);
+  if(!path.length)return;
+  for(let i=0;i<train.count;i++){
+    const idx=Math.floor(train.progress[i]*(path.length-1));
+    const pos=L.latLng(path[Math.min(idx,path.length-1)]);
+    const size=12;
+    const el=document.createElement('div');
+    el.className='train-marker';
+    el.style.cssText=`width:${size}px;height:${size}px;background:${line.bg};border:2px solid ${line.fg==='#fff'?'rgba(255,255,255,0.6)':'rgba(0,0,0,0.4)'};color:${line.fg};`;
+    el.title=train.model+' ('+train.carsPerSet+' cars)';
+    const icon=L.divIcon({html:el,className:'',iconSize:[size,size],iconAnchor:[size/2,size/2]});
+    const m=L.marker(pos,{icon,zIndexOffset:500,interactive:false});
+    m.addTo(map);
+    train.markers.push(m);
+  }
+}
+
+// Animation loop
+const TRAIN_SPEED=0.00008; // fraction of path per ms
+let lastAnimTime=null;
+
+function startAnimLoop(){
+  if(trainAnimFrame)return;
+  lastAnimTime=performance.now();
+  function loop(now){
+    const dt=Math.min(now-lastAnimTime,100);lastAnimTime=now;
+    animateTrains(dt);
+    trainAnimFrame=requestAnimationFrame(loop);
+  }
+  trainAnimFrame=requestAnimationFrame(loop);
+}
+
+function stopAnimLoop(){
+  if(trainAnimFrame){cancelAnimationFrame(trainAnimFrame);trainAnimFrame=null;}
+}
+
+function anyTrainRunning(){
+  return Object.values(lines).some(l=>l.trains&&l.trains.some(t=>t.running));
+}
+
+function animateTrains(dt){
+  let hasAny=false;
+  Object.values(lines).forEach(line=>{
+    if(!line.trains||!line.trains.length)return;
+    const path=buildLinePath(line);
+    if(path.length<2)return;
+    line.trains.forEach(train=>{
+      if(!train.running)return;
+      hasAny=true;
+      for(let i=0;i<train.count;i++){
+        train.progress[i]+=TRAIN_SPEED*dt*train.directions[i];
+        if(train.progress[i]>=1){
+          if(line.circular){train.progress[i]-=1;}
+          else{train.progress[i]=1;train.directions[i]=-1;}
+        } else if(train.progress[i]<=0){
+          train.directions[i]=1;train.progress[i]=0;
+        }
+        const idx=Math.min(Math.floor(train.progress[i]*(path.length-1)),path.length-1);
+        if(train.markers[i])train.markers[i].setLatLng(L.latLng(path[idx]));
+      }
+    });
+  });
+  if(!hasAny)stopAnimLoop();
+}
+
+function stopAllTrainsOnLine(lineId){
+  const line=lines[lineId];if(!line)return;
+  line.trains.forEach(train=>{
+    train.running=false;
+    train.markers.forEach(m=>map.removeLayer(m));
+    train.markers=[];
+  });
+  if(!anyTrainRunning())stopAnimLoop();
+}
+
+function removeTrain(lineId,trainId){
+  const line=lines[lineId];if(!line)return;
+  const train=line.trains.find(t=>t.id===trainId);if(!train)return;
+  train.running=false;
+  train.markers.forEach(m=>map.removeLayer(m));
+  train.markers=[];
+  line.trains=line.trains.filter(t=>t.id!==trainId);
+  if(!anyTrainRunning())stopAnimLoop();
+  buildLinesPanel();updateTrainList();updateStatTrains();
+}
+
+function setTrainRunning(lineId,trainId,running){
+  const line=lines[lineId];if(!line)return;
+  const train=line.trains.find(t=>t.id===trainId);if(!train)return;
+  train.running=running;
+  if(running){spawnTrainMarkers(train,line);startAnimLoop();}
+  else{train.markers.forEach(m=>map.removeLayer(m));train.markers=[];if(!anyTrainRunning())stopAnimLoop();}
+  buildLinesPanel();updateTrainList();updateStatTrains();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROUTE DIAGRAM + TRAIN LIST
+// ═══════════════════════════════════════════════════════════
+function toggleRouteDiagram(){
+  routeOpen=!routeOpen;
+  document.getElementById('route-body').className=routeOpen?'open':'';
+  document.getElementById('rti').className=routeOpen?'open':'';
+}
+
 function updateRouteDiagram(){
-  const body=document.getElementById('route-diagram-content');
-  if(!activeLineId){body.innerHTML='<div class="no-line-msg">Select a line to see its route.</div>';return;}
+  const body=document.getElementById('route-content');
+  const trainSec=document.getElementById('train-section');
+  if(!activeLineId){body.innerHTML='<div class="no-msg">Select a line to see its route.</div>';trainSec.style.display='none';return;}
   const line=lines[activeLineId];
-  if(!line||!line.stations.length){body.innerHTML='<div class="no-line-msg">No stations on this line yet.</div>';return;}
+  if(!line||!line.stations.length){body.innerHTML='<div class="no-msg">No stations on this line yet.</div>';trainSec.style.display='block';updateTrainList();return;}
   body.innerHTML='';
   const sids=line.circular?[...line.stations,line.stations[0]]:line.stations;
   sids.forEach((sid,i)=>{
     const st=stations[sid];if(!st)return;
-    if(i>0){const seg=document.createElement('div');seg.style.cssText=`width:3px;height:14px;background:${line.bg};margin-left:10px;border-radius:2px;opacity:.8`;body.appendChild(seg);}
-    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer';
-    row.addEventListener('click',()=>{if(st.marker)map.setView(st.latlng,14);});
+    if(i>0){const seg=document.createElement('div');seg.style.cssText=`width:3px;height:12px;background:${line.bg};margin-left:9px;border-radius:2px;opacity:.8`;body.appendChild(seg);}
+    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:7px;cursor:pointer';
+    row.addEventListener('click',()=>map.setView(st.latlng,14));
     const dot=document.createElement('div');dot.style.cssText=`width:9px;height:9px;border-radius:50%;border:2px solid ${line.bg};background:#fff;flex-shrink:0`;
-    const name=document.createElement('span');name.style.cssText='font-size:11px;color:#ccc';
+    const name=document.createElement('span');name.style.cssText='font-size:11px;color:#bbb';
     const isReturn=line.circular&&i===sids.length-1;
-    const isXfer=st.lineIds.length>1;
-    name.textContent=st.name+(isReturn?' ↩':'')+(isXfer?' ⇄':'');
+    name.textContent=st.name+(isReturn?' ↩':'')+(st.lineIds.length>1?' ⇄':'');
     row.append(dot,name);body.appendChild(row);
   });
-  if(line.circular){const n=document.createElement('div');n.style.cssText='font-size:10px;color:#c080c8;text-align:center;margin-top:4px';n.textContent='⟳ Circular line';body.appendChild(n);}
-  if(line.smooth){const n=document.createElement('div');n.style.cssText='font-size:10px;color:#80a8d8;text-align:center;margin-top:2px';n.textContent='〜 Smooth curves';body.appendChild(n);}
+  if(line.circular){const n=document.createElement('div');n.style.cssText='font-size:9px;color:#b080c0;text-align:center;margin-top:3px';n.textContent='⟳ Circular line';body.appendChild(n);}
+  trainSec.style.display='block';
+  updateTrainList();
 }
 
-// ══════════════════════════════════════════════════════════════
+function updateTrainList(){
+  const list=document.getElementById('train-list');
+  list.innerHTML='';
+  if(!activeLineId)return;
+  const line=lines[activeLineId];
+  if(!line||!line.trains.length){list.innerHTML='<div class="no-msg" style="font-size:10px">No trains assigned.</div>';return;}
+  line.trains.forEach(train=>{
+    const item=document.createElement('div');item.className='train-item';
+    const tdot=document.createElement('div');tdot.className='train-item-dot';
+    tdot.style.cssText=`background:${line.bg};color:${line.bg}`;
+    tdot.style.boxShadow=`0 0 5px ${line.bg}`;
+    const info=document.createElement('div');info.className='train-item-info';
+    const nm=document.createElement('div');nm.className='train-item-name';nm.textContent=train.model;
+    const sub=document.createElement('div');sub.className='train-item-sub';
+    sub.textContent=train.count+' sets · '+train.carsPerSet+' cars/set · '+(train.running?'🟢 Running':'🔴 Stopped');
+    info.append(nm,sub);
+    const btns=document.createElement('div');btns.className='train-item-btns';
+    if(train.running){
+      const stopBtn=document.createElement('button');stopBtn.className='ti-btn stop';stopBtn.textContent='Stop';
+      stopBtn.addEventListener('click',()=>setTrainRunning(train.lineId,train.id,false));
+      btns.appendChild(stopBtn);
+    } else {
+      const runBtn=document.createElement('button');runBtn.className='ti-btn run';runBtn.textContent='Run';
+      runBtn.addEventListener('click',()=>setTrainRunning(train.lineId,train.id,true));
+      btns.appendChild(runBtn);
+    }
+    const delBtn=document.createElement('button');delBtn.className='ti-btn del';delBtn.textContent='Del';
+    delBtn.addEventListener('click',()=>removeTrain(train.lineId,train.id));
+    btns.appendChild(delBtn);
+    item.append(tdot,info,btns);list.appendChild(item);
+  });
+  updateStatTrains();
+}
+
+// ═══════════════════════════════════════════════════════════
 // STATS
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function updateStats(){
   const n=Object.keys(stations).length;
   const riders=n*3400;
   const r=Math.min(100,n*3.2);
   const rating=r>=90?'A+':r>=80?'A':r>=70?'B+':r>=60?'B':r>=50?'C+':n>0?'C':'—';
-  document.getElementById('stat-riders').textContent=n>0?(riders>=1e6?(riders/1e6).toFixed(2)+' million':riders.toLocaleString()):'—';
+  document.getElementById('stat-riders').textContent=n>0?(riders>=1e6?(riders/1e6).toFixed(2)+' mil':riders.toLocaleString()):'—';
   document.getElementById('stat-rating').textContent=rating;
+  updateStatTrains();
+}
+function updateStatTrains(){
+  const total=Object.values(lines).reduce((s,l)=>s+l.trains.filter(t=>t.running).reduce((a,t)=>a+t.count,0),0);
+  document.getElementById('stat-trains').textContent=total;
 }
 
-// ══════════════════════════════════════════════════════════════
-// EXTRA / CUSTOM LINES
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// EXTRA / CUSTOM
+// ═══════════════════════════════════════════════════════════
 function toggleExtra(){
   extraVisible=!extraVisible;
   document.getElementById('extra-lines-wrap').style.display=extraVisible?'block':'none';
@@ -904,23 +1195,27 @@ function toggleCustomForm(){
   f.style.display=f.style.display==='none'?'block':'none';
 }
 function addCustomLine(){
-  const name=document.getElementById('custom-name').value.trim();if(!name)return;
-  const bg=document.getElementById('custom-bg').value;
-  const fg=document.getElementById('custom-text').value;
+  const name=document.getElementById('cl-name').value.trim();if(!name)return;
+  const bg=document.getElementById('cl-bg').value;
+  const fg=document.getElementById('cl-fg').value;
   const id='CX_'+genId();
-  lines[id]={id,label:name.substring(0,4),title:name,bg,fg,stations:[],circular:false,smooth:false,polylines:[],custom:true};
-  document.getElementById('custom-name').value='';
+  lines[id]={id,label:name.substring(0,4),title:name,bg,fg,stations:[],circular:false,smooth:false,polylines:[],custom:true,trains:[]};
+  document.getElementById('cl-name').value='';
   if(!extraVisible)toggleExtra();
   buildLinesPanel();selectLine(id);
   document.getElementById('custom-line-form').style.display='none';
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // CLEAR ALL
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function clearAll(){
+  stopAnimLoop();
+  Object.values(lines).forEach(l=>{
+    l.trains.forEach(t=>{t.markers.forEach(m=>map.removeLayer(m));});
+    l.trains=[];l.polylines.forEach(p=>map.removeLayer(p));l.stations=[];l.polylines=[];
+  });
   Object.values(stations).forEach(st=>{if(st.marker)map.removeLayer(st.marker);});
-  Object.values(lines).forEach(l=>{l.polylines.forEach(p=>map.removeLayer(p));l.stations=[];l.polylines=[];});
   stations={};activeLineId=null;
   buildLinesPanel();updateRouteDiagram();updateStats();
 }
@@ -929,245 +1224,98 @@ function startScratch(){
   clearAll();map.setView([40.728,-73.944],12);
 }
 
-// ══════════════════════════════════════════════════════════════
-// BULK ADD STATIONS helper
-// ══════════════════════════════════════════════════════════════
-// defs: [[lat,lng,name,extraLineIds?],...] where extraLineIds is optional array of additional line IDs
+// ═══════════════════════════════════════════════════════════
+// BULK ADD helper — supports [[lat,lng,name,[extraLineIds]], ...]
+// ═══════════════════════════════════════════════════════════
 function bulk(lineId,defs){
   const line=lines[lineId];if(!line)return;
   defs.forEach(([lat,lng,name,...rest])=>{
     const extraIds=(rest[0]&&Array.isArray(rest[0]))?rest[0]:[];
     const sid=genId();
-    const allLineIds=[lineId,...extraIds];
     const st={id:sid,latlng:[lat,lng],name,borough:boroughOf({lat,lng}),
                ridership:Math.floor(Math.random()*8000)+800,
-               lineIds:allLineIds,marker:null};
-    stations[sid]=st;
-    line.stations.push(sid);
-    // add to extra lines' station lists too
+               lineIds:[lineId,...extraIds],marker:null};
+    stations[sid]=st;line.stations.push(sid);
     extraIds.forEach(eid=>{if(lines[eid]&&!lines[eid].stations.includes(sid))lines[eid].stations.push(sid);});
     createMarker(st);
   });
   redrawLine(line);
 }
 
-// ══════════════════════════════════════════════════════════════
-// PRESET: NYC 2024 — with proper multi-line transfer stations
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// PRESETS
+// ═══════════════════════════════════════════════════════════
 function loadPreset(name){
   clearAll();
+
   if(name==='nyc2024'){
     map.setView([40.728,-73.944],11);
-
-    // ── A/C/E – 8th Ave ──
-    bulk('A',[
-      [40.8681,-73.9208,'207 St'],
-      [40.8577,-73.9265,'Dyckman St'],
-      [40.8513,-73.9321,'190 St'],
-      [40.8431,-73.9393,'181 St'],
-      [40.8244,-73.9432,'175 St'],
-      [40.8160,-73.9499,'168 St'],
-      [40.8037,-73.9535,'145 St'],
-      [40.7988,-73.9535,'125 St'],
-      [40.7907,-73.9724,'59 St–Columbus Circle',['C','E']],
-      [40.7549,-73.9997,'42 St–Port Auth',['C','E']],
-      [40.7449,-74.0039,'34 St–Penn Station',['C','E']],
-      [40.7407,-74.0074,'23 St'],
-      [40.7284,-74.0104,'14 St',['C']],
-      [40.7132,-74.0128,'Canal St'],
-      [40.7028,-74.0156,'Fulton St',['C','E']],
-      [40.6920,-74.0167,'High St–Brooklyn Bridge'],
-      [40.6748,-73.9978,'Howard Beach–JFK'],
-      [40.6650,-73.9900,'Ozone Park–Lefferts Blvd'],
-    ]);
-
-    bulk('B',[
-      [40.8750,-73.9060,'Bedford Pk Blvd'],
-      [40.8609,-73.8940,'Fordham Rd'],
-      [40.8126,-73.9499,'145 St'],
-      [40.7988,-73.9535,'125 St'],
-      [40.7907,-73.9724,'59 St–Columbus Circle',['D']],
-      [40.7645,-73.9976,'47–50 Sts–Rock Ctr'],
-      [40.7549,-73.9997,'42 St–Bryant Pk',['D']],
-      [40.7418,-73.9896,'34 St–Herald Sq',['D','F','M','N','Q','R','W']],
-      [40.7218,-73.9983,'Broadway–Lafayette St',['D','F','M']],
-      [40.7126,-74.0097,'Grand St'],
-      [40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['D']],
-      [40.6064,-73.9778,'Coney Island–Stillwell Av',['D','F','N','Q']],
-    ]);
-
-    bulk('F',[
-      [40.7469,-73.8902,'Jamaica–179 St'],
-      [40.7516,-73.9028,'169 St'],
-      [40.7507,-73.9937,'Jackson Hts–Roosevelt Av',['M']],
-      [40.7645,-73.9976,'Lex Av/63 St'],
-      [40.7418,-73.9896,'34 St–Herald Sq',['M']],
-      [40.7316,-73.9973,'23 St',['M']],
-      [40.7218,-73.9983,'14 St',['M']],
-      [40.7024,-73.9886,'Delancey St–Essex St',['M']],
-      [40.6886,-73.9979,'Bergen St'],
-      [40.6501,-73.9788,'Ditmas Av'],
-      [40.6064,-73.9778,'Coney Island–Stillwell Av'],
-    ]);
-
-    bulk('G',[
-      [40.7469,-73.9023,'Court Sq'],
-      [40.7231,-73.9443,'Nassau Av'],
-      [40.7180,-73.9508,'Metropolitan Av'],
-      [40.6994,-73.9484,'Myrtle–Willoughby Avs'],
-      [40.6776,-73.9614,'Clinton–Washington Avs'],
-      [40.6623,-73.9898,'Church Av'],
-      [40.6419,-73.9794,'4 Av–9 St'],
-    ]);
-
-    bulk('J',[
-      [40.7021,-73.7904,'Jamaica Center'],
-      [40.7056,-73.8382,'Woodhaven Blvd'],
-      [40.7056,-73.8753,'Cypress Hills'],
-      [40.7024,-73.9886,'Delancey St–Essex St',['Z','F','M']],
-      [40.7126,-74.0097,'Fulton St',['A','C','E','2','3','4','5']],
-    ]);
-
-    bulk('L',[
-      [40.6462,-73.9004,'Canarsie–Rockaway Pkwy'],
-      [40.6601,-73.9302,'New Lots Av'],
-      [40.7024,-73.9886,'14 St–Union Sq',['N','Q','R','W','4','5','6']],
-      [40.7316,-73.9973,'6 Av'],
-      [40.7407,-74.0074,'8 Av'],
-    ]);
-
-    bulk('N',[
-      [40.7785,-73.9054,'Astoria–Ditmars Blvd',['W']],
-      [40.7603,-73.9279,'30 Av',['W']],
-      [40.7445,-73.9500,'Queensboro Plaza',['W','7']],
-      [40.7549,-73.9997,'Times Sq–42 St',['Q','R','W','1','2','3','7']],
-      [40.7418,-73.9896,'34 St–Herald Sq',['Q','R','W','B','D','F','M']],
-      [40.7218,-73.9983,'14 St–Union Sq',['Q','R','W','L','4','5','6']],
-      [40.7126,-74.0097,'Canal St',['Q','R','W']],
-      [40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['Q','R','W','B','D','2','3','4','5']],
-      [40.6200,-73.9800,'Bay Ridge–95 St'],
-    ]);
-
-    bulk('1',[
-      [40.8788,-73.9069,'Van Cortlandt Pk–242 St'],
-      [40.8244,-73.9432,'181 St'],
-      [40.7988,-73.9724,'125 St'],
-      [40.7684,-73.9983,'59 St–Columbus Circle',['2','3','A','B','C','D']],
-      [40.7549,-74.0040,'Times Sq–42 St',['2','3','N','Q','R','W','7','A','C','E','S1']],
-      [40.7449,-74.0009,'34 St–Penn Station',['2','3','A','C','E']],
-      [40.7218,-74.0030,'14 St',['2','3']],
-      [40.7028,-74.0100,'Chambers St',['2','3']],
-      [40.6851,-74.0034,'South Ferry'],
-    ]);
-
-    bulk('4',[
-      [40.8975,-73.8655,'Woodlawn'],
-      [40.7907,-73.9395,'161 St–Yankee Stadium',['D']],
-      [40.7988,-73.9535,'125 St',['5','6']],
-      [40.7549,-73.9997,'Grand Central–42 St',['5','6','7','S1']],
-      [40.7218,-73.9820,'14 St–Union Sq',['5','6','N','Q','R','W','L']],
-      [40.7024,-74.0130,'Bowling Green',['5']],
-      [40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['5','B','D','N','Q','R','W','2','3']],
-    ]);
-
-    bulk('6',[
-      [40.9007,-73.8655,'Pelham Bay Park'],
-      [40.7988,-73.9535,'125 St',['4','5']],
-      [40.7549,-73.9997,'Grand Central–42 St',['4','5','7','S1']],
-      [40.7218,-73.9820,'14 St–Union Sq',['4','5','N','Q','R','W','L']],
-      [40.7126,-74.0097,'Brooklyn Bridge–City Hall',['4','5']],
-    ]);
-
-    bulk('7',[
-      [40.7469,-73.8300,'Flushing–Main St'],
-      [40.7507,-73.9937,'Jackson Hts–Roosevelt Av',['E','F','M']],
-      [40.7445,-73.9500,'Queensboro Plaza',['N','W']],
-      [40.7549,-73.9997,'Times Sq–42 St',['1','2','3','N','Q','R','W','A','C','E','S1']],
-    ]);
-
-    bulk('S1',[
-      [40.7549,-73.9997,'Times Sq',['1','2','3','N','Q','R','W','7','A','C','E']],
-      [40.7527,-73.9777,'Grand Central',['4','5','6','7']],
-    ]);
-
+    bulk('A',[[40.8681,-73.9208,'207 St'],[40.8577,-73.9265,'Dyckman St'],[40.8513,-73.9321,'190 St'],[40.8431,-73.9393,'181 St'],[40.8244,-73.9432,'175 St'],[40.8160,-73.9499,'168 St'],[40.8037,-73.9535,'145 St'],[40.7988,-73.9535,'125 St'],[40.7907,-73.9724,'59 St–Columbus Cir',['C','E']],[40.7549,-73.9997,'42 St–Port Auth',['C','E']],[40.7449,-74.0039,'34 St–Penn Station',['C','E']],[40.7407,-74.0074,'23 St'],[40.7284,-74.0104,'14 St',['C']],[40.7132,-74.0128,'Canal St'],[40.7028,-74.0156,'Fulton St',['C','E']],[40.6920,-74.0167,'High St'],[40.6748,-73.9978,'Howard Beach'],[40.6650,-73.9900,'Ozone Park–Lefferts Blvd']]);
+    bulk('B',[[40.8750,-73.9060,'Bedford Pk Blvd'],[40.8609,-73.8940,'Fordham Rd'],[40.8126,-73.9499,'145 St'],[40.7988,-73.9535,'125 St'],[40.7907,-73.9724,'59 St–Columbus Cir',['D']],[40.7645,-73.9976,'47–50 Sts'],[40.7549,-73.9997,'42 St–Bryant Pk',['D']],[40.7418,-73.9896,'34 St–Herald Sq',['D','F','M','N','Q','R','W']],[40.7218,-73.9983,'Broadway–Lafayette',['D','F','M']],[40.7126,-74.0097,'Grand St'],[40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['D']],[40.6064,-73.9778,'Coney Island',['D','F','N','Q']]]);
+    bulk('F',[[40.7469,-73.8902,'Jamaica–179 St'],[40.7516,-73.9028,'169 St'],[40.7507,-73.9937,'Jackson Hts–Roosevelt Av',['M']],[40.7645,-73.9976,'Lex Av/63 St'],[40.7418,-73.9896,'34 St–Herald Sq',['M']],[40.7218,-73.9983,'14 St',['M']],[40.7024,-73.9886,'Essex St',['M']],[40.6886,-73.9979,'Bergen St'],[40.6064,-73.9778,'Coney Island']]);
+    bulk('G',[[40.7469,-73.9023,'Court Sq'],[40.7231,-73.9443,'Nassau Av'],[40.7180,-73.9508,'Metropolitan Av'],[40.6994,-73.9484,'Myrtle–Willoughby Avs'],[40.6776,-73.9614,'Clinton–Washington Avs'],[40.6623,-73.9898,'Church Av'],[40.6419,-73.9794,'4 Av–9 St']]);
+    bulk('J',[[40.7021,-73.7904,'Jamaica Center'],[40.7056,-73.8382,'Woodhaven Blvd'],[40.7056,-73.8753,'Cypress Hills'],[40.7024,-73.9886,'Essex St',['Z','F','M']],[40.7126,-74.0097,'Fulton St',['A','C','E','2','3','4','5']]]);
+    bulk('L',[[40.6462,-73.9004,'Canarsie'],[40.6601,-73.9302,'New Lots Av'],[40.7024,-73.9886,'14 St–Union Sq',['N','Q','R','W','4','5','6']],[40.7316,-73.9973,'6 Av'],[40.7407,-74.0074,'8 Av']]);
+    bulk('N',[[40.7785,-73.9054,'Astoria–Ditmars Blvd',['W']],[40.7603,-73.9279,'30 Av',['W']],[40.7445,-73.9500,'Queensboro Plaza',['W','7']],[40.7549,-73.9997,'Times Sq–42 St',['Q','R','W','1','2','3','7']],[40.7418,-73.9896,'34 St–Herald Sq',['Q','R','W','B','D','F','M']],[40.7218,-73.9983,'14 St–Union Sq',['Q','R','W','L','4','5','6']],[40.7126,-74.0097,'Canal St',['Q','R','W']],[40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['Q','R','W','B','D','2','3','4','5']],[40.6200,-73.9800,'Bay Ridge–95 St']]);
+    bulk('1',[[40.8788,-73.9069,'Van Cortlandt Pk–242 St'],[40.8244,-73.9432,'181 St'],[40.7988,-73.9724,'125 St'],[40.7684,-73.9983,'59 St–Columbus Cir',['2','3','A','B','C','D']],[40.7549,-74.0040,'Times Sq–42 St',['2','3','N','Q','R','W','7','A','C','E','S1']],[40.7449,-74.0009,'34 St–Penn Station',['2','3','A','C','E']],[40.7218,-74.0030,'14 St',['2','3']],[40.7028,-74.0100,'Chambers St',['2','3']],[40.6851,-74.0034,'South Ferry']]);
+    bulk('4',[[40.8975,-73.8655,'Woodlawn'],[40.7907,-73.9395,'161 St–Yankee Stadium',['D']],[40.7988,-73.9535,'125 St',['5','6']],[40.7549,-73.9997,'Grand Central–42 St',['5','6','7','S1']],[40.7218,-73.9820,'14 St–Union Sq',['5','6','N','Q','R','W','L']],[40.7024,-74.0130,'Bowling Green',['5']],[40.6886,-73.9979,'Atlantic Av–Barclays Ctr',['5','B','D','N','Q','R','W','2','3']]]);
+    bulk('6',[[40.9007,-73.8655,'Pelham Bay Park'],[40.7988,-73.9535,'125 St',['4','5']],[40.7549,-73.9997,'Grand Central–42 St',['4','5','7','S1']],[40.7218,-73.9820,'14 St–Union Sq',['4','5','N','Q','R','W','L']],[40.7126,-74.0097,'Brooklyn Bridge–City Hall',['4','5']]]);
+    bulk('7',[[40.7469,-73.8300,'Flushing–Main St'],[40.7507,-73.9937,'Jackson Hts–Roosevelt Av',['E','F','M']],[40.7445,-73.9500,'Queensboro Plaza',['N','W']],[40.7549,-73.9997,'Times Sq–42 St',['1','2','3','N','Q','R','W','A','C','E','S1']]]);
+    bulk('S1',[[40.7549,-73.9997,'Times Sq',['1','2','3','N','Q','R','W','7','A','C','E']],[40.7527,-73.9777,'Grand Central',['4','5','6','7']]]);
     bulk('S2',[[40.6812,-73.9575,'Prospect Park'],[40.6683,-73.9575,'Park Place'],[40.6623,-73.9575,'Franklin Av'],[40.6501,-73.9575,'Botanic Garden']]);
     bulk('S3',[[40.6064,-73.9778,'Broad Channel'],[40.5988,-73.9800,'Rockaway Pk–116 St']]);
-
-    bulk('SI',[
-      [40.6439,-74.0757,'St. George'],[40.6290,-74.0720,'Tompkinsville'],
-      [40.6130,-74.0830,'Clifton'],[40.5960,-74.1000,'Old Town'],
-      [40.5710,-74.1260,'Grant City'],[40.5380,-74.1580,'Great Kills'],
-      [40.5120,-74.1820,'Huguenot'],[40.4720,-74.2220,'Tottenville'],
-    ]);
-
-    // redraw all lines that got stations from bulk above
+    bulk('SI',[[40.6439,-74.0757,'St. George'],[40.6130,-74.0830,'Clifton'],[40.5710,-74.1260,'Grant City'],[40.5380,-74.1580,'Great Kills'],[40.4720,-74.2220,'Tottenville']]);
     Object.values(lines).forEach(l=>{if(l.stations.length>=2)redrawLine(l);});
-    updateStats();
-    showToast('2024 NYC Map — '+Object.keys(stations).length+' stations, '+Object.values(lines).filter(l=>l.stations.length>0).length+' lines');
+    updateStats();showToast('2024 NYC Map — '+Object.keys(stations).length+' stations');
 
   } else if(name==='vignelli'){
-    // 1972 Vignelli — schematic straight lines, historical accuracy
     map.setView([40.720,-73.960],11);
-
     bulk('A',[[40.880,-73.965,'207 St'],[40.860,-73.965,'190 St'],[40.840,-73.965,'181 St'],[40.820,-73.965,'168 St'],[40.800,-73.965,'145 St'],[40.780,-73.965,'125 St'],[40.757,-73.990,'59 St',['C']],[40.750,-73.990,'42 St–Port Auth',['C','E']],[40.740,-73.990,'34 St',['C','E']],[40.727,-73.990,'14 St',['C']],[40.712,-73.990,'Canal St'],[40.700,-73.990,'Fulton St',['C','E']],[40.690,-73.990,'High St']]);
-    bulk('B',[[40.875,-73.890,'Bedford Pk Blvd',['D']],[40.830,-73.910,'182 St',['D']],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St–Col Cir',['D']],[40.750,-73.990,'42 St',['D','F']],[40.740,-73.990,'34 St',['D','F','M','N','Q','R']],[40.712,-73.985,'Grand St',['D']],[40.689,-73.985,'Atlantic Av',['D','N','Q','R','2','3','4','5']],[40.640,-73.980,'Coney Island',['D','F','N','Q']]]);
-    bulk('F',[[40.748,-73.870,'Jamaica–179 St'],[40.748,-73.930,'Roosevelt Av',['M']],[40.748,-73.960,'Queens Plaza',['M','R']],[40.750,-73.990,'42 St',['B','D']],[40.740,-73.990,'34 St',['B','D','M','N','Q','R']],[40.727,-73.985,'14 St',['M']],[40.712,-73.985,'Broadway–Lafayette',['D','M']],[40.700,-73.975,'Delancey St',['M']],[0.689,-73.985,'Bergen St'],[40.640,-73.985,'Coney Island']]);
+    bulk('B',[[40.875,-73.890,'Bedford Pk Blvd',['D']],[40.830,-73.910,'182 St',['D']],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St',['D']],[40.750,-73.990,'42 St',['D','F']],[40.740,-73.990,'34 St',['D','F','M','N','Q','R']],[40.712,-73.985,'Grand St',['D']],[40.689,-73.985,'Atlantic Av',['D','N','Q','R','2','3','4','5']],[40.640,-73.980,'Coney Island',['D','F','N','Q']]]);
+    bulk('F',[[40.748,-73.870,'Jamaica–179 St'],[40.748,-73.930,'Roosevelt Av',['M']],[40.748,-73.960,'Queens Plaza',['M']],[40.750,-73.990,'42 St',['B','D']],[40.740,-73.990,'34 St',['B','D','M','N','Q','R']],[40.727,-73.985,'14 St',['M']],[40.712,-73.985,'Broadway–Lafayette',['D','M']],[40.700,-73.975,'Delancey St',['M']],[40.640,-73.985,'Coney Island']]);
     bulk('G',[[40.747,-73.903,'Court Sq'],[40.729,-73.925,'Nassau Av'],[40.718,-73.947,'Metropolitan Av'],[40.700,-73.955,'Flushing Av'],[40.686,-73.952,'Bedford–Nostrand'],[40.665,-73.980,'Fulton St'],[40.646,-73.988,'Smith–9 Sts']]);
     bulk('J',[[40.701,-73.790,'Jamaica Center'],[40.706,-73.840,'Woodhaven Blvd'],[40.706,-73.875,'Cypress Hills'],[40.700,-73.985,'Essex St',['Z']],[40.710,-74.000,'Fulton St']]);
     bulk('L',[[40.644,-73.900,'Canarsie'],[40.660,-73.940,'Atlantic Av'],[40.710,-73.985,'Jefferson St'],[40.727,-73.990,'14 St–Union Sq',['N','Q','R']]]);
     bulk('N',[[40.778,-73.930,'Astoria',['Q','R','W']],[40.756,-73.932,'30 Av',['Q']],[40.748,-73.950,'Queensboro Plaza',['7']],[40.755,-73.960,'Lex/59 St',['4','5','6']],[40.750,-73.990,'Times Sq–42 St',['Q','R','1','2','3','7']],[40.740,-73.990,'34 St',['Q','R','B','D','F','M']],[40.727,-73.990,'14 St',['Q','R','L']],[40.710,-73.990,'Canal St',['Q','R']],[40.700,-73.990,'City Hall',['Q','R']],[40.689,-73.985,'Atlantic Av',['Q','R','B','D','2','3','4','5']],[40.640,-73.980,'Coney Island',['Q','F']]]);
-    bulk('1',[[40.900,-73.898,'242 St'],[40.840,-73.934,'207 St'],[40.804,-73.962,'168 St'],[40.790,-73.972,'125 St'],[40.750,-73.990,'59 St–Col Cir',['2','3','A','B','C','D']],[40.750,-73.994,'42 St–Times Sq',['2','3','N','Q','R','7','A','C','E','S1']],[40.740,-73.994,'34 St',['2','3','A','C','E']],[40.727,-73.997,'14 St',['2','3']],[40.718,-74.001,'Chambers St',['2','3']],[40.700,-74.014,'South Ferry']]);
-    bulk('2',[[40.898,-73.851,'241 St'],[40.831,-73.898,'3 Av–149 St'],[40.808,-73.941,'125 St',['3']],[40.757,-73.990,'Times Sq–42 St',['1','3','N','Q','R','7']],[40.740,-73.990,'34 St',['1','3']],[40.706,-74.005,'Fulton St',['1','3','4','5','A','C','J','Z']],[40.689,-73.985,'Atlantic Av',['1','3','4','5','B','D','N','Q','R']],[40.640,-73.951,'Flatbush Av']]);
-    bulk('4',[[40.890,-73.862,'Woodlawn'],[40.784,-73.940,'161 St–Yankee Stadium',['D']],[40.752,-73.942,'125 St',['5','6']],[40.751,-73.977,'Grand Central–42 St',['5','6','7','S1']],[40.732,-73.984,'14 St–Union Sq',['5','6','N','Q','R','L']],[40.698,-74.002,'Brooklyn Bridge',['5','6']],[40.689,-73.985,'Atlantic Av',['5','B','D','N','Q','R','2','3']]]);
-    bulk('6',[[40.866,-73.829,'Pelham Bay Park'],[40.797,-73.888,'Parkchester'],[40.752,-73.942,'125 St',['4','5']],[40.751,-73.977,'Grand Central',['4','5','7','S1']],[40.732,-73.984,'14 St–Union Sq',['4','5','N','Q','R','L']],[40.700,-74.001,'Brooklyn Bridge–City Hall',['4','5']]]);
-    bulk('7',[[40.742,-73.830,'Flushing–Main St'],[40.748,-73.950,'Queensboro Plaza',['N']],[40.754,-73.994,'Times Sq–42 St',['1','2','3','N','Q','R','A','C','E','S1']]]);
+    bulk('1',[[40.900,-73.898,'242 St'],[40.840,-73.934,'207 St'],[40.804,-73.962,'168 St'],[40.790,-73.972,'125 St'],[40.750,-73.990,'59 St',['2','3','A','B','C','D']],[40.750,-73.994,'Times Sq',['2','3','N','Q','R','7','A','C','E','S1']],[40.740,-73.994,'34 St',['2','3','A','C','E']],[40.727,-73.997,'14 St',['2','3']],[40.706,-74.005,'Chambers St',['2','3']],[40.700,-74.014,'South Ferry']]);
+    bulk('2',[[40.898,-73.851,'241 St'],[40.831,-73.898,'3 Av–149 St'],[40.808,-73.941,'125 St',['3']],[40.757,-73.990,'Times Sq',['1','3','N','Q','R','7']],[40.740,-73.990,'34 St',['1','3']],[40.706,-74.005,'Fulton St',['1','3','4','5','A','C','J','Z']],[40.689,-73.985,'Atlantic Av',['1','3','4','5','B','D','N','Q','R']],[40.640,-73.951,'Flatbush Av']]);
+    bulk('4',[[40.890,-73.862,'Woodlawn'],[40.784,-73.940,'161 St',['D','B']],[40.752,-73.942,'125 St',['5','6']],[40.751,-73.977,'Grand Central–42 St',['5','6','7','S1']],[40.732,-73.984,'14 St–Union Sq',['5','6','N','Q','R','L']],[40.698,-74.002,'Brooklyn Bridge',['5','6']],[40.689,-73.985,'Atlantic Av',['5','B','D','N','Q','R','2','3']]]);
+    bulk('6',[[40.866,-73.829,'Pelham Bay Park'],[40.752,-73.942,'125 St',['4','5']],[40.751,-73.977,'Grand Central',['4','5','7','S1']],[40.732,-73.984,'14 St–Union Sq',['4','5','N','Q','R','L']],[40.700,-74.001,'Brooklyn Bridge',['4','5']]]);
+    bulk('7',[[40.742,-73.830,'Flushing–Main St'],[40.748,-73.950,'Queensboro Plaza',['N']],[40.754,-73.994,'Times Sq',['1','2','3','N','Q','R','A','C','E','S1']]]);
     bulk('S1',[[40.754,-73.994,'Times Sq',['1','2','3','7','N','Q','R']],[40.752,-73.977,'Grand Central',['4','5','6','7']]]);
     bulk('SI',[[40.643,-74.074,'St. George'],[40.563,-74.134,'Grant City'],[40.480,-74.214,'Tottenville']]);
-
     Object.values(lines).forEach(l=>{if(l.stations.length>=2)redrawLine(l);});
-    updateStats();
-    showToast('1972 Vignelli Map — '+Object.keys(stations).length+' stations');
+    updateStats();showToast('1972 Vignelli Map — '+Object.keys(stations).length+' stations');
 
   } else if(name==='nyc1967'){
-    // 1967 Historical — IND/BMT/IRT era, pre-rationalization
     map.setView([40.728,-73.944],11);
-
-    // In 1967 the subway had: AA, BB, CC, D, EE, F, GG, HH, J, KK, LL, M, QJ, RR, SS, TT
-    // plus numbered lines 1-9 (no 0), no W/V
-    // We'll use the current letter system but add historical 'AA', 'GG', etc as custom lines
-    // and show them as the 1967 network
-
-    // Ensure historical lines exist
+    // Historical lines for 1967
     const hist=[
-      {id:'AA',label:'AA',bg:'#2850AD',fg:'#fff',title:'AA – 8th Ave Shuttle (hist.)'},
-      {id:'BB',label:'BB',bg:'#FF6319',fg:'#fff',title:'BB – 6th Ave Local (hist.)'},
-      {id:'CC',label:'CC',bg:'#2850AD',fg:'#fff',title:'CC – 8th Ave Local (hist.)'},
-      {id:'EE',label:'EE',bg:'#2850AD',fg:'#fff',title:'EE – Queens–8th Ave (hist.)'},
-      {id:'GG',label:'GG',bg:'#6CBE45',fg:'#fff',title:'GG – Crosstown (hist.)'},
-      {id:'KK',label:'KK',bg:'#FCCC0A',fg:'#000',title:'KK – BMT Local (hist.)'},
-      {id:'LL',label:'LL',bg:'#A7A9AC',fg:'#fff',title:'LL – Canarsie (hist.)'},
-      {id:'RR',label:'RR',bg:'#FCCC0A',fg:'#000',title:'RR – Broadway Local (hist.)'},
-      {id:'QJ',label:'QJ',bg:'#996633',fg:'#fff',title:'QJ – Jamaica Local (hist.)'},
-      {id:'9', label:'9', bg:'#EE352E',fg:'#fff',title:'9 – 7th Ave Skip-Stop (disc. 2005)'},
+      {id:'AA',label:'AA',bg:C.BLUE,  fg:'#fff',title:'AA – 8th Ave Shuttle (hist.)'},
+      {id:'BB',label:'BB',bg:C.ORANGE,fg:'#fff',title:'BB – 6th Ave Local (hist.)'},
+      {id:'CC',label:'CC',bg:C.BLUE,  fg:'#fff',title:'CC – 8th Ave Local (hist.)'},
+      {id:'EE',label:'EE',bg:C.BLUE,  fg:'#fff',title:'EE – Queens–8th Ave (hist.)'},
+      {id:'GG',label:'GG',bg:C.GREEN, fg:'#fff',title:'GG – Crosstown (hist.)'},
+      {id:'KK',label:'KK',bg:C.YELLOW,fg:'#000',title:'KK – BMT Local (hist.)'},
+      {id:'LL',label:'LL',bg:C.GREY,  fg:'#fff',title:'LL – Canarsie (hist.)'},
+      {id:'RR',label:'RR',bg:C.YELLOW,fg:'#000',title:'RR – Broadway Local (hist.)'},
+      {id:'QJ',label:'QJ',bg:C.BROWN, fg:'#fff',title:'QJ – Jamaica Local (hist.)'},
+      {id:'9', label:'9', bg:C.RED,   fg:'#fff',title:'9 – 7th Ave Skip-Stop (disc. 2005)'},
     ];
-    hist.forEach(def=>{
-      if(!lines[def.id])lines[def.id]={...def,stations:[],circular:false,smooth:false,polylines:[],custom:true};
-    });
+    hist.forEach(def=>{if(!lines[def.id])lines[def.id]={...def,stations:[],circular:false,smooth:false,polylines:[],custom:true,trains:[]};});
 
-    // Main line network circa 1967
     bulk('A',[[40.880,-73.965,'207 St'],[40.860,-73.965,'190 St'],[40.820,-73.965,'168 St'],[40.800,-73.965,'145 St'],[40.780,-73.965,'125 St'],[40.757,-73.990,'59 St',['CC']],[40.750,-73.990,'42 St',['CC','EE']],[40.740,-73.990,'34 St',['CC','EE']],[40.727,-73.990,'14 St',['CC']],[40.712,-73.990,'Canal St'],[40.700,-73.990,'Fulton St',['CC','EE']],[40.690,-73.990,'High St']]);
     bulk('CC',[[40.820,-73.965,'168 St'],[40.800,-73.965,'145 St'],[40.780,-73.965,'125 St'],[40.757,-73.990,'59 St'],[40.750,-73.990,'42 St'],[40.740,-73.990,'34 St'],[40.727,-73.990,'14 St'],[40.712,-73.990,'Canal St'],[40.700,-73.990,'Fulton St']]);
-    bulk('BB',[[40.875,-73.890,'Bedford Pk Blvd'],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St'],[40.750,-73.990,'42 St'],[40.740,-73.990,'34 St'],[40.712,-73.985,'Grand St'],[40.689,-73.985,'Atlantic Av'],[40.640,-73.980,'Coney Island']]);
-    bulk('D',[[40.875,-73.890,'Bedford Pk Blvd',['BB']],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St',['BB']],[40.750,-73.990,'42 St',['BB']],[40.740,-73.990,'34 St',['BB','RR','KK']],[40.712,-73.985,'Grand St'],[40.689,-73.985,'Atlantic Av',['RR','KK','2','3','4','5']],[40.640,-73.980,'Coney Island']]);
-    bulk('F',[[40.748,-73.870,'Jamaica–179 St'],[40.748,-73.930,'Roosevelt Av'],[40.748,-73.960,'Queens Plaza',['RR']],[40.750,-73.990,'42 St',['BB','D']],[40.740,-73.990,'34 St',['BB','D','RR','KK']],[40.727,-73.985,'14 St'],[40.712,-73.985,'Broadway–Lafayette'],[40.700,-73.975,'Delancey St'],[40.640,-73.985,'Coney Island']]);
+    bulk('BB',[[40.875,-73.890,'Bedford Pk Blvd'],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St'],[40.750,-73.990,'42 St'],[40.740,-73.990,'34 St',['D','RR','KK']],[40.712,-73.985,'Grand St'],[40.689,-73.985,'Atlantic Av',['D','RR','KK','2','3','4','5']],[40.640,-73.980,'Coney Island',['D']]]);
+    bulk('D',[[40.875,-73.890,'Bedford Pk Blvd',['BB']],[40.800,-73.960,'145 St'],[40.780,-73.960,'125 St'],[40.757,-73.985,'59 St',['BB']],[40.750,-73.990,'42 St',['BB']],[40.740,-73.990,'34 St',['BB','RR','KK']],[40.712,-73.985,'Grand St'],[40.689,-73.985,'Atlantic Av',['BB','RR','KK','2','3','4','5']],[40.640,-73.980,'Coney Island']]);
     bulk('GG',[[40.747,-73.903,'Court Sq'],[40.729,-73.925,'Nassau Av'],[40.718,-73.947,'Metropolitan Av'],[40.700,-73.955,'Flushing Av'],[40.686,-73.952,'Bedford–Nostrand'],[40.665,-73.980,'Fulton St'],[40.646,-73.988,'Smith–9 Sts']]);
     bulk('QJ',[[40.701,-73.790,'Jamaica Center'],[40.706,-73.840,'Woodhaven Blvd'],[40.706,-73.875,'Cypress Hills'],[40.700,-73.985,'Essex St'],[40.710,-74.000,'Fulton St']]);
     bulk('LL',[[40.644,-73.900,'Canarsie'],[40.660,-73.940,'Atlantic Av'],[40.710,-73.985,'Jefferson St'],[40.727,-73.990,'14 St–Union Sq',['KK','RR']]]);
-    bulk('KK',[[40.778,-73.930,'Astoria'],[40.748,-73.950,'Queensboro Plaza',['7']],[40.750,-73.990,'Times Sq–42 St',['RR','1','2','3','7']],[40.740,-73.990,'34 St',['RR','D','BB','F']],[40.727,-73.990,'14 St',['RR','LL']],[40.710,-73.990,'Canal St',['RR']],[40.700,-73.990,'City Hall',['RR']],[40.689,-73.985,'Atlantic Av',['RR','D','BB','2','3','4','5']],[40.640,-73.980,'95 St']]);
-    bulk('RR',[[40.733,-73.875,'Forest Hills–71 Av'],[40.748,-73.960,'Queens Plaza',['F']],[40.750,-73.990,'Times Sq',['KK','1','2','3','7']],[40.740,-73.990,'34 St',['KK','D','BB','F']],[40.727,-73.990,'14 St',['KK','LL']],[40.710,-73.990,'Canal St',['KK']],[40.689,-73.985,'Atlantic Av',['KK','D','BB','2','3','4','5']],[40.640,-73.980,'95 St']]);
-    bulk('1',[[40.900,-73.898,'242 St'],[40.840,-73.934,'207 St'],[40.804,-73.962,'168 St'],[40.790,-73.972,'125 St'],[40.750,-73.990,'59 St–Col Cir',['2','3','A','CC']],[40.750,-73.994,'42 St–Times Sq',['2','3','9','KK','RR','7','A','CC','EE','S1']],[40.740,-73.994,'34 St',['2','3','9','A','CC','EE']],[40.727,-73.997,'14 St',['2','3','9']],[40.706,-74.005,'Chambers St',['2','3','9']],[40.700,-74.014,'South Ferry']]);
+    bulk('KK',[[40.778,-73.930,'Astoria'],[40.748,-73.950,'Queensboro Plaza',['7']],[40.750,-73.990,'Times Sq',['RR','1','2','3','9','7']],[40.740,-73.990,'34 St',['RR','D','BB']],[40.727,-73.990,'14 St',['RR','LL']],[40.710,-73.990,'Canal St',['RR']],[40.700,-73.990,'City Hall',['RR']],[40.689,-73.985,'Atlantic Av',['RR','D','BB','2','3','4','5']],[40.640,-73.980,'95 St']]);
+    bulk('RR',[[40.733,-73.875,'Forest Hills–71 Av'],[40.748,-73.960,'Queens Plaza'],[40.750,-73.990,'Times Sq',['KK','1','2','3','9','7']],[40.740,-73.990,'34 St',['KK','D','BB']],[40.727,-73.990,'14 St',['KK','LL']],[40.710,-73.990,'Canal St',['KK']],[40.689,-73.985,'Atlantic Av',['KK','D','BB','2','3','4','5']],[40.640,-73.980,'95 St']]);
+    bulk('1',[[40.900,-73.898,'242 St'],[40.840,-73.934,'207 St'],[40.804,-73.962,'168 St'],[40.790,-73.972,'125 St'],[40.750,-73.990,'59 St',['2','3','9','A','CC']],[40.750,-73.994,'Times Sq',['2','3','9','KK','RR','7','A','CC','EE','S1']],[40.740,-73.994,'34 St',['2','3','9','A','CC','EE']],[40.727,-73.997,'14 St',['2','3','9']],[40.706,-74.005,'Chambers St',['2','3','9']],[40.700,-74.014,'South Ferry']]);
     bulk('9',[[40.750,-73.994,'Times Sq',['1','2','3','7','KK','RR']],[40.740,-73.994,'34 St',['1','2','3']],[40.727,-73.997,'14 St',['1','2','3']],[40.700,-74.014,'South Ferry']]);
-    bulk('4',[[40.890,-73.862,'Woodlawn'],[40.784,-73.940,'161 St–Yankee Stadium',['D','BB']],[40.752,-73.942,'125 St',['5','6']],[40.751,-73.977,'Grand Central–42 St',['5','6','7','S1']],[40.732,-73.984,'14 St–Union Sq',['5','6','KK','RR','LL']],[40.698,-74.002,'Brooklyn Bridge',['5','6']],[40.689,-73.985,'Atlantic Av',['5','D','BB','KK','RR','2','3']]]);
+    bulk('4',[[40.890,-73.862,'Woodlawn'],[40.784,-73.940,'161 St',['D','BB']],[40.752,-73.942,'125 St',['5','6']],[40.751,-73.977,'Grand Central',['5','6','7','S1']],[40.732,-73.984,'14 St–Union Sq',['5','6','KK','RR','LL']],[40.698,-74.002,'Brooklyn Bridge',['5','6']],[40.689,-73.985,'Atlantic Av',['5','D','BB','KK','RR','2','3']]]);
     bulk('6',[[40.866,-73.829,'Pelham Bay Park'],[40.752,-73.942,'125 St',['4','5']],[40.751,-73.977,'Grand Central',['4','5','7','S1']],[40.732,-73.984,'14 St–Union Sq',['4','5','KK','RR','LL']],[40.700,-74.001,'Brooklyn Bridge',['4','5']]]);
     bulk('7',[[40.742,-73.830,'Flushing–Main St'],[40.748,-73.950,'Queensboro Plaza',['KK']],[40.754,-73.994,'Times Sq',['1','2','3','9','KK','RR','A','CC','EE','S1']]]);
     bulk('S1',[[40.754,-73.994,'Times Sq',['1','2','3','9','7','KK','RR']],[40.752,-73.977,'Grand Central',['4','5','6','7']]]);
@@ -1175,80 +1323,53 @@ function loadPreset(name){
 
     if(!extraVisible)toggleExtra();
     Object.values(lines).forEach(l=>{if(l.stations.length>=2)redrawLine(l);});
-    updateStats();
-    showToast('1967 Historical Map — '+Object.keys(stations).length+' stations, '+Object.values(lines).filter(l=>l.stations.length>0).length+' lines');
+    updateStats();showToast('1967 Historical Map — '+Object.keys(stations).length+' stations');
   }
 }
 
-// ══════════════════════════════════════════════════════════════
-// SAVE → JSON FILE
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// SAVE / LOAD JSON
+// ═══════════════════════════════════════════════════════════
 function saveToFile(){
   const data={
-    version:2,
-    savedAt:new Date().toISOString(),
+    version:3,savedAt:new Date().toISOString(),
     stations:Object.values(stations).map(s=>({id:s.id,latlng:s.latlng,name:s.name,borough:s.borough,ridership:s.ridership,lineIds:s.lineIds})),
-    lineStates:Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,{stations:v.stations,circular:v.circular||false,smooth:v.smooth||false}])),
+    lineStates:Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,{stations:v.stations,circular:v.circular||false,smooth:v.smooth||false,trains:v.trains.map(t=>({id:t.id,model:t.model,totalCars:t.totalCars,carsPerSet:t.carsPerSet,count:t.count,running:false}))}])),
     customLines:Object.values(lines).filter(l=>l.custom).map(l=>({id:l.id,label:l.label,title:l.title||l.label,bg:l.bg,fg:l.fg})),
-    settings:{font:document.documentElement.style.getPropertyValue('--font')||''}
+    settings:{font:document.getElementById('font-select').value}
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='subway-project-'+Date.now()+'.json';
-  document.body.appendChild(a);a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(a.href);
-  showToast('✓ Saved as JSON file!');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='subway-'+Date.now()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+  showToast('✓ Saved as JSON!');
 }
 
-// ══════════════════════════════════════════════════════════════
-// LOAD ← JSON FILE
-// ══════════════════════════════════════════════════════════════
 function loadFromFile(){document.getElementById('file-input').click();}
-
-function handleFileLoad(event){
-  const file=event.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
+function handleFileLoad(evt){
+  const file=evt.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
     try{
       const data=JSON.parse(e.target.result);
       clearAll();
-      // restore custom lines
-      (data.customLines||[]).forEach(cl=>{
-        lines[cl.id]={...cl,stations:[],circular:false,smooth:false,polylines:[],custom:true};
-      });
-      // restore line states
+      (data.customLines||[]).forEach(cl=>{lines[cl.id]={...cl,stations:[],circular:false,smooth:false,polylines:[],custom:true,trains:[]};});
       Object.entries(data.lineStates||{}).forEach(([lid,ls])=>{
-        if(lines[lid]){lines[lid].circular=ls.circular||false;lines[lid].smooth=ls.smooth||false;}
+        if(lines[lid]){lines[lid].circular=ls.circular||false;lines[lid].smooth=ls.smooth||false;lines[lid].trains=(ls.trains||[]).map(t=>({...t,running:false,markers:[],progress:[],directions:[]}));}
       });
-      // restore stations
-      (data.stations||[]).forEach(sd=>{
-        const st={...sd,marker:null};stations[sd.id]=st;createMarker(st);
-      });
-      // restore station lists per line
-      Object.entries(data.lineStates||{}).forEach(([lid,ls])=>{
-        if(lines[lid])lines[lid].stations=(ls.stations||[]).filter(sid=>stations[sid]);
-      });
-      // redraw
+      (data.stations||[]).forEach(sd=>{const st={...sd,marker:null};stations[sd.id]=st;createMarker(st);});
+      Object.entries(data.lineStates||{}).forEach(([lid,ls])=>{if(lines[lid])lines[lid].stations=(ls.stations||[]).filter(sid=>stations[sid]);});
       Object.values(lines).forEach(l=>{if(l.stations.length>=2)redrawLine(l);});
-      // restore settings
-      if(data.settings&&data.settings.font){
-        document.documentElement.style.setProperty('--font',data.settings.font);
-        const fs=document.getElementById('font-select');
-        if(fs){for(let o of fs.options){if(o.value===data.settings.font){fs.value=o.value;break;}}}
-      }
-      buildLinesPanel();updateStats();
-      showToast('✓ Project loaded! '+Object.keys(stations).length+' stations');
-    }catch(err){alert('Failed to load file: '+err.message);}
+      if(data.settings&&data.settings.font){const fs=document.getElementById('font-select');if(fs){fs.value=data.settings.font;changeFont(data.settings.font);}}
+      buildLinesPanel();updateStats();showToast('✓ Loaded — '+Object.keys(stations).length+' stations');
+    }catch(err){alert('Load failed: '+err.message);}
   };
-  reader.readAsText(file);
-  event.target.value='';
+  r.readAsText(file);evt.target.value='';
 }
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // MISC
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 function updateModeLabel(){
   const el=document.getElementById('mode-label');
   if(activeLineId){const l=lines[activeLineId];el.textContent='Line '+l.label+' selected — click map to add stations';}
@@ -1256,18 +1377,19 @@ function updateModeLabel(){
 }
 let toastTimer=null;
 function showToast(msg){
-  const t=document.getElementById('help-toast');t.textContent=msg;t.style.display='block';
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2800);
+  const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2600);
 }
 function openAbout(){document.getElementById('about-modal').classList.add('open');}
 function closeAbout(){document.getElementById('about-modal').classList.remove('open');}
+
 document.getElementById('about-modal').addEventListener('click',e=>{if(e.target===document.getElementById('about-modal'))closeAbout();});
 document.getElementById('edit-line-modal').addEventListener('click',e=>{if(e.target===document.getElementById('edit-line-modal'))closeEditLine();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){deselectLine();map.closePopup();}});
 
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 // BOOT
-// ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
 initMap();
 [...NYC_LINES,...EXTRA_LINES].forEach(ensureLine);
 buildLinesPanel();updateStats();updateModeLabel();
